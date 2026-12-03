@@ -1,0 +1,21 @@
+docs/season/day07.html
+  s_def8b648bff6ee::t_e23a30fae4ddf2 120,127-128,133,140-141,145-146,150-151,155-156,160-161,165-166,170-171,175-176,180-181,185-186,197
+docs/season/day07_coach_5abb6947.html
+  s_def8b648bff6ee::t_b7d5975aa6d1f6 121,128-129,134,141-142,145-147,151-152,154-158,161-162,164-167,170-171,175-179,182-194,202-203,205-218,221-222,226-227,230-231,236,267
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fd2795cd6746681472e943b5d0739bccf38dd7d8",
+  "prompts": {},
+  "sessions": {
+    "s_def8b648bff6ee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1764eba-d673-4586-8dda-c7d1943b5a26",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ankur Desai (ankurdes) <ankurdes@cisco.com>"
+    }
+  }
+}
