@@ -1,0 +1,21 @@
+docs/moems_hub_2027.html
+  s_7f3d1ac77af38c::t_f83b5ddc9d39d3 118-121
+docs/season/day06.html
+  s_7f3d1ac77af38c::t_0dde63f3b80069 142-146,151-155,160-165,170-174,179-183,188-192,197-203,208-212,217-223,228-232,237-242,247-253,258-263,268-272,277-281,286-290,295-299,304-308,313-318,323-329,334-339,344-350,355-360,365-371,376-381,388-389,393-410
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "289c7e0c429408942d2fca65f5024faaaa6d2f35",
+  "prompts": {},
+  "sessions": {
+    "s_7f3d1ac77af38c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "210f8041-cf77-4270-82e3-27d609d0c54f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ankur Desai (ankurdes) <ankurdes@cisco.com>"
+    }
+  }
+}
