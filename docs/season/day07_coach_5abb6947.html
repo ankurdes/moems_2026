@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coach copy - Session 7</title>
+<style>
+  :root {
+    --primary: #7c3aed;
+    --accent: #f59e0b;
+    --ink: #1e1b4b;
+    --muted: #64748b;
+    --good: #16a34a;
+    --info: #3b82f6;
+    --pink: #ec4899;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #fdf4ff 0%, #fef3c7 50%, #dbeafe 100%);
+    background-attachment: fixed;
+    color: var(--ink);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, #7c3aed 0%, #ec4899 50%, #f59e0b 100%);
+    color: white; padding: 26px 22px; text-align: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+  }
+  h1 { margin: 0; font-size: 2.1em; font-weight: 900; text-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+  .subtitle { font-size: 1.05em; opacity: 0.95; margin-top: 6px; }
+  .back { display: inline-block; margin-top: 10px; color: white; font-size: 0.9em; opacity: 0.9; }
+
+  .container { max-width: 1500px; margin: 0 auto; padding: 24px; }
+  .section {
+    background: white; border-radius: 16px; padding: 22px 26px; margin-bottom: 22px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08); border-top: 6px solid var(--primary);
+  }
+  .section.warm  { border-top-color: var(--accent); }
+  .section.diag  { border-top-color: var(--info); }
+  .section h2 { margin: 0 0 6px 0; font-size: 1.45em; color: var(--primary); }
+  .section.warm h2 { color: var(--accent); }
+  .section.diag h2 { color: var(--info); }
+  .lede { color: var(--muted); margin: 0 0 14px 0; font-size: 0.95em; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  th { background: #f8fafc; }
+  td.t { white-space: nowrap; font-weight: 700; color: var(--primary); }
+
+  .prob {
+    border: 2px solid #e2e8f0; border-radius: 12px; padding: 14px 18px; margin-bottom: 14px;
+    background: #f8fafc;
+  }
+  .prob-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .qnum {
+    background: var(--info); color: white; border-radius: 50%; width: 30px; height: 30px;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
+  }
+  .warm .qnum { background: var(--accent); }
+  .topic { font-size: 0.72em; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .qtext { margin: 6px 0 10px 0; font-size: 1.02em; }
+
+  button {
+    background: #f1f5f9; color: var(--ink); border: 1px solid #cbd5e1; border-radius: 8px;
+    padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.88em;
+  }
+  button:hover { background: var(--primary); color: white; border-color: var(--primary); }
+  button.big { background: var(--primary); color: white; border: none; padding: 9px 18px; }
+  button.big:hover { background: #6d28d9; }
+
+  .diag-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .diag-grid .prob { margin-bottom: 0; display: flex; flex-direction: column; padding: 12px 14px; }
+  .diag-grid .qtext { font-size: 1.05em; flex: 1; }
+  .diag-grid button { align-self: flex-start; }
+  @media (max-width: 1300px) { .diag-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .diag-grid { grid-template-columns: 1fr; } }
+  .diag .solution { display: none !important; }
+  #modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 50; align-items: center; justify-content: center; padding: 20px; }
+  #modal.show { display: flex; }
+  #modal .box { background: white; border-radius: 16px; max-width: 760px; width: 100%; max-height: 90vh; overflow: auto; padding: 22px 28px; font-size: 1.1em; }
+  #modal .box ol { padding-left: 22px; } #modal .box li { margin: 8px 0; }
+  #modal .qt { background: #f8fafc; border-left: 4px solid var(--info); padding: 10px 14px; margin-bottom: 14px; border-radius: 6px; }
+  #modal .close { float: right; }
+  .solution {
+    display: none; margin-top: 10px; padding: 10px 14px; background: #ecfdf5;
+    border-left: 4px solid var(--good); border-radius: 4px; font-size: 0.93em;
+  }
+  .solution.show { display: block; }
+  .solution .ans { font-weight: 800; color: var(--good); font-size: 1.05em; }
+
+  .timer-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  #clock { font-size: 2em; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--info); min-width: 100px; }
+
+  .note { background: #fef9e7; border: 2px solid var(--accent); border-radius: 12px; padding: 12px 16px; font-size: 0.93em; }
+  .note ul { margin: 6px 0 0 0; padding-left: 20px; }
+
+  footer { text-align: center; padding: 26px 20px; color: var(--muted); font-size: 0.85em; }
+  @media print { button, .timer-row { display: none !important; } .solution { display: block !important; } }
+
+  .trick { background:#fef3c7; border-left:4px solid #f59e0b; border-radius:6px; padding:8px 12px; margin-top:12px; }
+  .noai { background:#fee2e2; border:2px solid #dc2626; border-radius:12px; padding:10px 16px; margin:0 0 14px; font-size:1.05em; color:#7f1d1d; }
+  .section.game { border-top-color: var(--pink); }
+  .section.game h2 { color: var(--pink); }
+  .gbtn { display:inline-block; background:var(--primary); color:#fff; text-decoration:none; font-weight:800; padding:12px 22px; border-radius:12px; margin:6px 10px 0 0; }
+  .gbtn.alt { background:var(--accent); }
+  .gbtn:hover { filter:brightness(1.1); }
+  .qimg { display:block; max-width:100%; height:auto; margin:6px 0 10px; -webkit-user-select:none; user-select:none; -webkit-user-drag:none; pointer-events:none; }
+  #modal .qt img { width:100%; max-width:380px; }
+  button:disabled { opacity:.55; cursor:not-allowed; background:#f1f5f9 !important; color:var(--ink) !important; border-color:#cbd5e1 !important; }
+  .coachbar { background:#fef3c7; border-bottom:2px solid #f59e0b; text-align:center; padding:6px; font-weight:700; color:#92400e; }
+</style>
+</head>
+<body>
+<div class="coachbar">COACH COPY · answers enabled · do not share the link</div>
+
+<header>
+  <h1>🚀 Session 7 · Wed, Dec 9, 2026</h1>
+  <div class="subtitle">Full-group practice: 25 tournament-style problems, easy to hard</div>
+  
+</header>
+
+<div class="container">
+
+  <div class="section diag">
+    <h2>📝 25 problems together (50 min)</h2>
+    <p class="lede">We'll work through these together as one group, from easy to hard. Everyone tries each problem first, then we share answers and the fastest method. No calculators.</p>
+
+    <div class="noai">🚫🤖 <b>Please do NOT use AI, a calculator, or a search engine to solve these.</b> This test is for you. A wrong answer helps us find what to teach next, and a copied answer helps no one.</div>
+
+    <div class="timer-row">
+      <div id="clock">50:00</div>
+      <button class="big" onclick="startTimer()">▶ Start</button>
+      <button onclick="resetTimer()">Reset</button>
+    </div>
+
+    <div class="diag-grid">
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">1</span><span class="topic">Arithmetic</span></div>
+      <img class="qimg" src="img/s7_q01.png" alt="Question image" width="219" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 1,000,000</span><ol>
+<li>Write 1999 as 999 + 999 + 1.</li>
+<li>Then 999 × 999 + 999 + 999 + 1 = 999 × 1000 + 999 + 1 = 999,000 + 1000 = <b>1,000,000</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> This is (n)² + 2n + 1 = (n + 1)² with n = 999. So the answer is 1000² without multiplying anything.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">2</span><span class="topic">Percent</span></div>
+      <img class="qimg" src="img/s7_q02.png" alt="Question image" width="231" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 20</span><ol>
+<li>Up 20% means × 1.2. Down 20% means × 0.8. Up 25% means × 1.25.</li>
+<li>1.2 × 0.8 = 0.96, and 0.96 × 1.25 = 1.2.</li>
+<li>So the final price is 1.2 times the start: <b>20%</b> higher.</li></ol><div class="trick"><b>⚡ Trick:</b> Turn each percent change into a multiplier and multiply them. Never add or subtract the percents. (Up 20% then down 20% is not back to the start.)</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">3</span><span class="topic">Averages</span></div>
+      <img class="qimg" src="img/s7_q03.png" alt="Question image" width="244" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 26</span><ol>
+<li>The 5 numbers add to 5 × 18 = 90.</li>
+<li>The 4 numbers add to 4 × 16 = 64.</li>
+<li>The removed number is 90 − 64 = <b>26</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Averages are easiest as totals. Average × count = sum, then compare sums.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">4</span><span class="topic">Ratios</span></div>
+      <img class="qimg" src="img/s7_q04.png" alt="Question image" width="240" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 24</span><ol>
+<li>Call the boys 3<i>k</i> and the girls 5<i>k</i>.</li>
+<li>After 6 boys join: 3<i>k</i> + 6 = 5<i>k</i>, so <i>k</i> = 3.</li>
+<li>Before: 9 boys + 15 girls = <b>24</b> students.</li></ol><div class="trick"><b>⚡ Trick:</b> Write a ratio a : b as a·k and b·k. One unknown k is much easier than two.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">5</span><span class="topic">Rates</span></div>
+      <img class="qimg" src="img/s7_q05.png" alt="Question image" width="243" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 30</span><ol>
+<li>Watch the back of the train. It starts 200 m behind the tunnel entrance and must get to the far end, 400 m past the entrance.</li>
+<li>So it travels 200 + 400 = 600 m.</li>
+<li>600 ÷ 20 = <b>30</b> seconds.</li></ol><div class="trick"><b>⚡ Trick:</b> For a train passing something, the distance is the length of the train plus the length of the thing.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">6</span><span class="topic">Counting</span></div>
+      <img class="qimg" src="img/s7_q06.png" alt="Question image" width="238" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 12</span><ol>
+<li>With <i>n</i> people, the number of handshakes is <i>n</i>(<i>n</i> − 1) ÷ 2.</li>
+<li>So <i>n</i>(<i>n</i> − 1) = 132 = 12 × 11.</li>
+<li><i>n</i> = <b>12</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Handshakes = choose 2 people = n(n − 1)/2. Working backwards, look for two numbers in a row that multiply to twice the total.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">7</span><span class="topic">LCM</span></div>
+      <img class="qimg" src="img/s7_q07.png" alt="Question image" width="246" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 20</span><ol>
+<li>They blink together every LCM(12, 18, 30) seconds.</li>
+<li>12 = 2²·3, 18 = 2·3², 30 = 2·3·5. LCM = 2²·3²·5 = 180 seconds = 3 minutes.</li>
+<li>One hour is 60 minutes, so that's 60 ÷ 3 = <b>20</b> more times.</li></ol><div class="trick"><b>⚡ Trick:</b> "Together again" problems are LCM problems. Build the LCM from the highest power of each prime.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">8</span><span class="topic">Number theory</span></div>
+      <img class="qimg" src="img/s7_q08.png" alt="Question image" width="242" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 9</span><ol>
+<li>Units digits of powers of 7: 7, 9, 3, 1, then 7, 9, 3, 1 again. The cycle has length 4.</li>
+<li>2026 ÷ 4 leaves remainder 2.</li>
+<li>So the units digit is the 2nd in the cycle: <b>9</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Units digits of powers repeat in a cycle of at most 4. Divide the exponent by the cycle length and use the remainder.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">9</span><span class="topic">Sequences</span></div>
+      <img class="qimg" src="img/s7_q09.png" alt="Question image" width="244" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 127</span><ol>
+<li>From the 3rd term to the 10th term is 7 steps, and the value goes up 52 − 17 = 35. So each step is 5.</li>
+<li>From the 10th term to the 25th is 15 more steps: 52 + 15 × 5 = <b>127</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> You don't need the first term. Count steps between terms you know and jump straight to the one you want.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">10</span><span class="topic">Counting</span></div>
+      <img class="qimg" src="img/s7_q10.png" alt="Question image" width="245" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 40</span><ol>
+<li>Divisible by 3: 33 numbers. By 5: 19 numbers. By both (by 15): 6 numbers.</li>
+<li>Divisible by 3 or 5: 33 + 19 − 6 = 46.</li>
+<li>Take out the 6 that are divisible by both: 46 − 6 = <b>40</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> "Or but not both" = A + B − 2 × (both). The numbers in both get counted twice, so subtract them twice.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">11</span><span class="topic">Geometry</span></div>
+      <img class="qimg" src="img/s7_q11.png" alt="Question image" width="239" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 13</span><ol>
+<li>The diagonal of the 3 × 4 bottom is √(9 + 16) = 5.</li>
+<li>That diagonal and the height 12 make a right triangle: √(25 + 144) = <b>13</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> The space diagonal of a box is √(a² + b² + c²). Here it's two right triangles in a row: 3-4-5, then 5-12-13.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">12</span><span class="topic">Probability</span></div>
+      <img class="qimg" src="img/s7_q12.png" alt="Question image" width="244" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 11/16</span><ol>
+<li>There are 2⁴ = 16 equally likely outcomes.</li>
+<li>0 heads: 1 way. Exactly 1 head: 4 ways. So 5 outcomes have fewer than 2 heads.</li>
+<li>16 − 5 = 11, so the probability is <b>11/16</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> For "at least", count the opposite (fewer) and subtract from the total. The counts 1, 4, 6, 4, 1 are a row of Pascal's triangle.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">13</span><span class="topic">Geometry</span></div>
+      <img class="qimg" src="img/s7_q13.png" alt="Question image" width="239" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 180</span><ol>
+<li>Pick one small triangle at a point, say the one at A. Its other two angles are outside angles of two other small triangles.</li>
+<li>Each of those outside angles equals the sum of two tip angles (exterior angle of a triangle = sum of the two far angles).</li>
+<li>Putting it together, the five tip angles fill exactly one triangle's worth of angles: <b>180°</b>.</li>
+<li>Check with a regular star: each tip is 36°, and 5 × 36 = 180. ✓</li></ol><div class="trick"><b>⚡ Trick:</b> If the answer doesn't depend on the exact shape, you're allowed to pick an easy shape. Use a regular star: 5 × 36° = 180°.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">14</span><span class="topic">Geometry</span></div>
+      <img class="qimg" src="img/s7_q14.png" alt="Question image" width="245" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 16</span><ol>
+<li>Turn the second square until its sides line up with the first square's sides. Then the overlap is clearly one quarter of the first square: 4 × 4 = 16.</li>
+<li>Why turning doesn't change the area: the two sides from the center cut off two small triangles. As the square turns, the piece it gains on one side is exactly the same as the piece it loses on the other.</li>
+<li>So the overlap is always <b>16</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> If a problem gives no angle, the answer can't depend on the angle. Turn the shape to the easiest position.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">15</span><span class="topic">Counting</span></div>
+      <img class="qimg" src="img/s7_q15.png" alt="Question image" width="244" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 38</span><ol>
+<li>Squares: 1², 2², ..., 31² (since 31² = 961 and 32² = 1024). That's 31.</li>
+<li>Cubes: 1³, ..., 10³ = 1000. That's 10.</li>
+<li>Both means a 6th power: 1, 64, 729. That's 3, counted twice.</li>
+<li>31 + 10 − 3 = <b>38</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> A number that is both a square and a cube is a 6th power. Add the two lists and subtract the overlap.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">16</span><span class="topic">Products</span></div>
+      <img class="qimg" src="img/s7_q16.png" alt="Question image" width="240" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 11/20</span><ol>
+<li>Each factor is 1 − 1/<i>n</i>² = (<i>n</i> − 1)(<i>n</i> + 1) / (<i>n</i> · <i>n</i>).</li>
+<li>Split it as ((<i>n</i> − 1)/<i>n</i>) × ((<i>n</i> + 1)/<i>n</i>) for <i>n</i> = 2 to 10.</li>
+<li>The first parts multiply to 1/2 × 2/3 × ... × 9/10 = 1/10.</li>
+<li>The second parts multiply to 3/2 × 4/3 × ... × 11/10 = 11/2.</li>
+<li>1/10 × 11/2 = <b>11/20</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Difference of squares turns each factor into two fractions, and then almost everything cancels.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">17</span><span class="topic">Counting</span></div>
+      <img class="qimg" src="img/s7_q17.png" alt="Question image" width="220" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 89</span><ol>
+<li>To reach step <i>n</i>, your last move came from step <i>n</i> − 1 or step <i>n</i> − 2.</li>
+<li>So ways(<i>n</i>) = ways(<i>n</i> − 1) + ways(<i>n</i> − 2), with ways(1) = 1 and ways(2) = 2.</li>
+<li>1, 2, 3, 5, 8, 13, 21, 34, 55, <b>89</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Ask "where did the last move come from?" That gives a rule that builds the answer from smaller cases. Here it's the Fibonacci numbers.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">18</span><span class="topic">Number theory</span></div>
+      <img class="qimg" src="img/s7_q18.png" alt="Question image" width="242" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 301</span><ol>
+<li>One less than the number is divisible by 2, 3, 4, 5 and 6, so it's a multiple of LCM = 60.</li>
+<li>So the number is 61, 121, 181, 241, 301, ...</li>
+<li>Test for 7: 61, 121, 181, 241 are not multiples of 7. 301 = 7 × 43. ✓</li>
+<li>Answer: <b>301</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Same remainder for every divisor means "one more than a multiple of the LCM". Then just test the short list.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">19</span><span class="topic">3-D counting</span></div>
+      <img class="qimg" src="img/s7_q19.png" alt="Question image" width="229" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 36</span><ol>
+<li>Cubes with exactly 2 painted faces sit on the edges of the big cube, but not at the corners.</li>
+<li>Each edge has 5 cubes, minus the 2 corners = 3.</li>
+<li>A cube has 12 edges: 12 × 3 = <b>36</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Corners have 3 painted faces, edges (without corners) have 2, face centers have 1, and the inside has 0. For an n-cube: 8, 12(n − 2), 6(n − 2)², (n − 2)³.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">20</span><span class="topic">Geometry</span></div>
+      <img class="qimg" src="img/s7_q20.png" alt="Question image" width="228" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 84</span><ol>
+<li>Drop the height to the side of length 14. It splits that side into 5 and 9.</li>
+<li>Check: 5-12-13 and 9-12-15 are both right triangles with height 12.</li>
+<li>Area = ½ × 14 × 12 = <b>84</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> The 13-14-15 triangle is two famous right triangles glued together: 5-12-13 and 9-12-15. Memorize it, it shows up a lot.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">21</span><span class="topic">Divisibility</span></div>
+      <img class="qimg" src="img/s7_q21.png" alt="Question image" width="245" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 2</span><ol>
+<li>72 = 8 × 9, so the number must be divisible by both 8 and 9.</li>
+<li>By 9: 2 + 4 + A + 8 + B = 14 + A + B must be a multiple of 9, so A + B = 4 or 13.</li>
+<li>By 8: the last three digits A8B must be a multiple of 8, so B must be even.</li>
+<li>Even-B pairs: A + B = 4 gives 480, 282, 084. A + B = 13 gives 984, 786, 588. Only 480 (8 × 60) and 984 (8 × 123) are multiples of 8.</li>
+<li>So 24480 and 24984 work.</li>
+<li>Answer: <b>2</b> numbers.</li></ol><div class="trick"><b>⚡ Trick:</b> Split a divisor into co-prime parts you have rules for: 72 = 8 × 9. Use the digit-sum rule to cut the cases down first, then check the last three digits for 8.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">22</span><span class="topic">Algebra (hard)</span></div>
+      <img class="qimg" src="img/s7_q22.png" alt="Question image" width="229" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 110</span><ol>
+<li>Cube both sides: (<i>x</i> + 1/<i>x</i>)³ = <i>x</i>³ + 3<i>x</i> + 3/<i>x</i> + 1/<i>x</i>³.</li>
+<li>So 125 = (<i>x</i>³ + 1/<i>x</i>³) + 3(<i>x</i> + 1/<i>x</i>) = (<i>x</i>³ + 1/<i>x</i>³) + 15.</li>
+<li><i>x</i>³ + 1/<i>x</i>³ = 125 − 15 = <b>110</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Don't solve for x. Cube the whole expression, and the middle terms turn back into the thing you were given.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">23</span><span class="topic">Number theory (hard)</span></div>
+      <img class="qimg" src="img/s7_q23.png" alt="Question image" width="239" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 505</span><ol>
+<li>Each zero at the end comes from a factor 10 = 2 × 5. There are far more 2s than 5s, so count the 5s.</li>
+<li>Multiples of 5 up to 2026: 405. Multiples of 25: 81 (each gives an extra 5). Multiples of 125: 16. Multiples of 625: 3.</li>
+<li>405 + 81 + 16 + 3 = <b>505</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Trailing zeros of n! = n/5 + n/25 + n/125 + ... (rounded down each time). Quick way: keep dividing by 5 and add up: 2026 → 405 → 81 → 16 → 3.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">24</span><span class="topic">Counting (hard)</span></div>
+      <img class="qimg" src="img/s7_q24.png" alt="Question image" width="247" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 44</span><ol>
+<li>Call the number of ways for <i>n</i> people D(<i>n</i>). D(1) = 0, D(2) = 1, D(3) = 2.</li>
+<li>Rule: D(<i>n</i>) = (<i>n</i> − 1) × (D(<i>n</i> − 1) + D(<i>n</i> − 2)). Person 1 gives their letter to one of the <i>n</i> − 1 others. Then either that person gets letter 1 back (D(<i>n</i> − 2) ways) or not (D(<i>n</i> − 1) ways).</li>
+<li>D(4) = 3 × (2 + 1) = 9. D(5) = 4 × (9 + 2) = <b>44</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> These are called derangements: 0, 1, 2, 9, 44, 265. Another way: D(n) is the closest whole number to n! ÷ e. For n = 5: 120 ÷ 2.718 ≈ 44.1.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">25</span><span class="topic">Counting (hard)</span></div>
+      <img class="qimg" src="img/s7_q25.png" alt="Question image" width="247" draggable="false">
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 28189</span><ol>
+<li>First 0 to 999, written with 3 digits (like 007). Each of the 3 places uses every digit 0 to 9 exactly 100 times, so the sum is 3 × 100 × 45 = 13,500.</li>
+<li>1000 to 1999: the same last three digits again (13,500), plus a leading 1 a thousand times (1,000). Running total: 13,500 + 14,500 = 28,000.</li>
+<li>2000 to 2026: the leading 2 appears 27 times (54). The last three digits are 000 to 026, and their digit sum is 45 + 55 + 35 = 135.</li>
+<li>Total: 28,000 + 54 + 135 = <b>28,189</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Pad numbers with leading zeros so every place uses each digit equally often. Then count place by place instead of number by number.</div></div>
+    </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="modal" onclick="if(event.target===this)closeSol()"><div class="box"><button class="close" onclick="closeSol()">Close ✕</button><div id="mbody"></div></div></div>
+
+<footer>Built for the Hansen MOEMs prep team · 2027 season</footer>
+
+<script>
+function toggle(btn) {
+  var sol = btn.nextElementSibling;
+  var shown = sol.classList.toggle('show');
+  if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+  btn.textContent = shown ? 'Hide' : btn.dataset.label;
+}
+function openSol(btn) {
+  var card = btn.closest('.prob');
+  var q = card.querySelector('.qimg').outerHTML;
+  var sol = card.querySelector('.solution').innerHTML;
+  document.getElementById('mbody').innerHTML = '<div class="qt">' + q + '</div><div class="solution show" style="display:block">' + sol + '</div>';
+  document.getElementById('modal').classList.add('show');
+}
+function closeSol() { document.getElementById('modal').classList.remove('show'); }
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSol(); });
+function showAll() {
+  document.querySelectorAll('.solution').forEach(function (s) { s.classList.add('show'); });
+}
+var total = 50 * 60, left = total, timer = null;
+function paint() {
+  var m = Math.floor(left / 60), s = left % 60;
+  document.getElementById('clock').textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+}
+function startTimer() {
+  if (timer) return;
+  timer = setInterval(function () {
+    left--; paint();
+    if (left <= 0) { clearInterval(timer); timer = null; document.getElementById('clock').textContent = "Time!"; }
+  }, 1000);
+}
+function resetTimer() { clearInterval(timer); timer = null; left = total; paint(); }
+</script>
+
+</body>
+</html>
