@@ -139,136 +139,275 @@
     <div class="prob">
       <div class="prob-head"><span class="qnum">1</span><span class="topic">Exponents</span></div>
       <img class="qimg" src="img/s6_q01.png" alt="Question image" width="226" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 128</span><ol>
+<li>Four copies of the same thing: 2<sup>12</sup> + 2<sup>12</sup> + 2<sup>12</sup> + 2<sup>12</sup> = 4 × 2<sup>12</sup>.</li>
+<li>4 = 2<sup>2</sup>, so this is 2<sup>2</sup> × 2<sup>12</sup> = 2<sup>14</sup>.</li>
+<li>√(2<sup>14</sup>) = 2<sup>7</sup> = <b>128</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Adding equal powers is multiplying: <i>n</i> copies of 2<sup>k</sup> is <i>n</i> × 2<sup>k</sup>. Turn everything into powers of 2, then a square root just halves the exponent.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">2</span><span class="topic">Fractions</span></div>
       <img class="qimg" src="img/s6_q02.png" alt="Question image" width="242" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 9/11</span><ol>
+<li>A two-digit block that repeats forever is that block over 99: 0.3636... = 36/99 and 0.4545... = 45/99.</li>
+<li>Add: 36/99 + 45/99 = 81/99.</li>
+<li>Simplify by 9: <b>9/11</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Repeating decimals: a repeating block of 1 digit goes over 9, 2 digits over 99, 3 digits over 999.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">3</span><span class="topic">Coins</span></div>
       <img class="qimg" src="img/s6_q03.png" alt="Question image" width="246" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 12</span><ol>
+<li>If all 25 were nickels, they'd be worth 25 × 5 = 125 cents.</li>
+<li>The real total is 185 cents, which is 60 cents more.</li>
+<li>Each dime in place of a nickel adds 5 cents, so there are 60 ÷ 5 = <b>12</b> dimes.</li>
+<li>Check: 12 dimes and 13 nickels = 120 + 65 = 185 cents. ✓</li></ol><div class="trick"><b>⚡ Trick:</b> Pretend everything is the cheaper item, then see how much each swap adds. No algebra needed.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">4</span><span class="topic">Geometry</span></div>
       <img class="qimg" src="img/s6_q04.png" alt="Question image" width="243" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 50</span><ol>
+<li>A square is a rhombus, and a rhombus has area = (diagonal × diagonal) ÷ 2.</li>
+<li>Both diagonals are 10, so the area is 10 × 10 ÷ 2 = <b>50</b>.</li>
+<li>Check: the side is 10 ÷ √2, and (10 ÷ √2)² = 100 ÷ 2 = 50. ✓</li></ol><div class="trick"><b>⚡ Trick:</b> Area of a square from its diagonal: d² ÷ 2. You never need the side length.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">5</span><span class="topic">Geometry</span></div>
       <img class="qimg" src="img/s6_q05.png" alt="Question image" width="228" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 48</span><ol>
+<li>The triangle is isosceles. Drop a height from the top to the side of length 12. It cuts that side in half: 6 and 6.</li>
+<li>Each half is a right triangle with hypotenuse 10 and leg 6, so the height is √(100 − 36) = 8.</li>
+<li>Area = ½ × 12 × 8 = <b>48</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> In an isosceles triangle, the height to the base splits the base in half. Look for a 6-8-10 or 5-12-13 right triangle.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">6</span><span class="topic">Probability</span></div>
       <img class="qimg" src="img/s6_q06.png" alt="Question image" width="232" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 5/12</span><ol>
+<li>The possible prime sums are 2, 3, 5, 7 and 11.</li>
+<li>Ways to roll each: 2 (1 way), 3 (2 ways), 5 (4 ways), 7 (6 ways), 11 (2 ways). That's 15 ways.</li>
+<li>There are 36 equally likely rolls, so the probability is 15/36 = <b>5/12</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> For two dice, the ways to roll a sum go 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1 for sums 2 to 12. Memorize that pattern.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">7</span><span class="topic">Ages</span></div>
       <img class="qimg" src="img/s6_q07.png" alt="Question image" width="244" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 35</span><ol>
+<li>Let Ben be <i>b</i> and Ann be <i>a</i> now.</li>
+<li>Five years ago: <i>a</i> − 5 = 3(<i>b</i> − 5), so <i>a</i> = 3<i>b</i> − 10.</li>
+<li>In five years: <i>a</i> + 5 = 2(<i>b</i> + 5), so <i>a</i> = 2<i>b</i> + 5.</li>
+<li>Set equal: 3<i>b</i> − 10 = 2<i>b</i> + 5, so <i>b</i> = 15 and <i>a</i> = <b>35</b>.</li>
+<li>Check: 5 years ago 30 and 10 (3 times). In 5 years 40 and 20 (twice). ✓</li></ol><div class="trick"><b>⚡ Trick:</b> Age problems: write one equation for each time given, using today's ages as the unknowns. Everyone ages by the same amount.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">8</span><span class="topic">Patterns</span></div>
       <img class="qimg" src="img/s6_q08.png" alt="Question image" width="244" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 8</span><ol>
+<li>The digits repeat in a block of 6: 1, 4, 2, 8, 5, 7.</li>
+<li>2026 ÷ 6 = 337 remainder 4, so the 2026th digit is the 4th digit of the block.</li>
+<li>The 4th digit is <b>8</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> For anything that repeats in a cycle, divide by the cycle length and use the <b>remainder</b> to find your spot.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">9</span><span class="topic">Digits</span></div>
       <img class="qimg" src="img/s6_q09.png" alt="Question image" width="239" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 358</span><ol>
+<li>Prime factor: 120 = 2 × 2 × 2 × 3 × 5.</li>
+<li>Fewer digits means a smaller number. Two digits can make at most 9 × 9 = 81, so we need at least 3 digits.</li>
+<li>Group the primes into 3 digits (each 9 or less): 5 must be its own digit. 2 × 2 × 2 × 3 splits into 8 × 3 or 4 × 6 (or 2 × 12, which fails).</li>
+<li>That gives digits {3, 5, 8} or {4, 5, 6}. Put the smallest digit first: 358 and 456.</li>
+<li>The smallest is <b>358</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> To make the smallest number: first use as <b>few digits</b> as possible, then put the digits in increasing order.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">10</span><span class="topic">Geometry</span></div>
       <img class="qimg" src="img/s6_q10.png" alt="Question image" width="234" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 90</span><ol>
+<li>Each exterior angle is 180 − 156 = 24°.</li>
+<li>The exterior angles of any polygon add up to 360°, so it has 360 ÷ 24 = 15 sides.</li>
+<li>Each corner connects to 15 − 3 = 12 others by a diagonal, and each diagonal gets counted from both ends: 15 × 12 ÷ 2 = <b>90</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Use exterior angles: they always add to 360°, so 360 ÷ (exterior angle) = number of sides. Diagonals: <i>n</i>(<i>n</i> − 3) ÷ 2.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">11</span><span class="topic">Probability</span></div>
       <img class="qimg" src="img/s6_q11.png" alt="Question image" width="245" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 19/66</span><ol>
+<li>Ordered draws: 12 choices for the first marble, then 11 for the second, so 132 equally likely ways.</li>
+<li>Both red: 3 × 2 = 6. Both blue: 4 × 3 = 12. Both green: 5 × 4 = 20.</li>
+<li>Same color: 6 + 12 + 20 = 38 ways.</li>
+<li>Probability: 38/132 = <b>19/66</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Without replacement, the second draw has one fewer marble overall and one fewer of the color you took. Count each color case and add.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">12</span><span class="topic">Work backward</span></div>
       <img class="qimg" src="img/s6_q12.png" alt="Question image" width="230" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 36</span><ol>
+<li>Work backward, undoing each step. Undo "half plus $2": add $2, then double.</li>
+<li>After store 3: $1. Before store 3: (1 + 2) × 2 = $6.</li>
+<li>Before store 2: (6 + 2) × 2 = $16.</li>
+<li>Before store 1: (16 + 2) × 2 = <b>$36</b>.</li>
+<li>Check forward: 36 → 36 − 20 = 16 → 16 − 10 = 6 → 6 − 5 = 1. ✓</li></ol><div class="trick"><b>⚡ Trick:</b> When you know the end and the steps, start from the end. Undo each step in reverse order with the opposite operation.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">13</span><span class="topic">Geometry</span></div>
       <img class="qimg" src="img/s6_q13.png" alt="Question image" width="244" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 8</span><ol>
+<li>At first: the top is √(25² − 7²) = √(625 − 49) = √576 = 24 feet up.</li>
+<li>After sliding, the top is 24 − 4 = 20 feet up.</li>
+<li>The bottom is now √(25² − 20²) = √(625 − 400) = √225 = 15 feet from the wall.</li>
+<li>It slid 15 − 7 = <b>8</b> feet.</li></ol><div class="trick"><b>⚡ Trick:</b> The ladder's length never changes, so it stays the hypotenuse. Recognize 7-24-25 and 15-20-25 (the 3-4-5 triangle times 5).</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">14</span><span class="topic">Geometry</span></div>
       <img class="qimg" src="img/s6_q14.png" alt="Question image" width="242" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 32</span><ol>
+<li>The big square has side 8, so the circle's diameter is 8.</li>
+<li>The small square's <b>diagonal</b> is a diameter of the circle, so its diagonal is 8.</li>
+<li>Area from a diagonal: 8 × 8 ÷ 2 = <b>32</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Square inside a circle: the diagonal is the diameter. Circle inside a square: the side is the diameter. The inner square always has half the area of the outer one.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">15</span><span class="topic">Sequences</span></div>
       <img class="qimg" src="img/s6_q15.png" alt="Question image" width="236" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 14</span><ol>
+<li>The last copy of <i>n</i> is at position 1 + 2 + ... + <i>n</i> = <i>n</i>(<i>n</i> + 1) ÷ 2.</li>
+<li>The last 13 is at 13 × 14 ÷ 2 = 91. The last 14 is at 14 × 15 ÷ 2 = 105.</li>
+<li>Position 100 is between 92 and 105, so it is a <b>14</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Find where each group ends using 1 + 2 + ... + <i>n</i> = <i>n</i>(<i>n</i> + 1) ÷ 2, then see which group your position falls in.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">16</span><span class="topic">Number sense</span></div>
       <img class="qimg" src="img/s6_q16.png" alt="Question image" width="246" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 70</span><ol>
+<li>Group the numbers by their floor. Floor(√<i>n</i>) = 1 for <i>n</i> = 1 to 3 (3 numbers), = 2 for 4 to 8 (5 numbers), = 3 for 9 to 15 (7 numbers), = 4 for 16 to 24 (9 numbers).</li>
+<li>Add the groups: 1 × 3 + 2 × 5 + 3 × 7 + 4 × 9 = 3 + 10 + 21 + 36.</li>
+<li>Total: <b>70</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Group by value instead of adding one at a time. Between two perfect squares <i>k</i>² and (<i>k</i> + 1)², there are 2<i>k</i> + 1 numbers with the same floor.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">17</span><span class="topic">Counting digits</span></div>
       <img class="qimg" src="img/s6_q17.png" alt="Question image" width="244" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 131</span><ol>
+<li>From 1 to 99, the digit 3 shows up 10 times in the ones place (3, 13, ..., 93) and 10 times in the tens place (30 to 39). That's 20.</li>
+<li>From 100 on, count each 3: 103 (21), 113 (22), 123 (23), 130 (24), 131 (25).</li>
+<li>Locker 132 would make it 26. So the last locker is <b>131</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Count digits by place value: how many times in the ones place, then in the tens place. Then walk forward carefully, counting a number like 133 twice.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">18</span><span class="topic">Counting</span></div>
       <img class="qimg" src="img/s6_q18.png" alt="Question image" width="227" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 84</span><ol>
+<li>No digit can be 0: it would have to come first, and a 3-digit number can't start with 0.</li>
+<li>Pick any 3 different digits from 1 to 9. There is exactly <b>one</b> way to put them in increasing order. For example, {7, 1, 4} gives only 147.</li>
+<li>So the answer is the number of ways to choose 3 digits from 9: (9 × 8 × 7) ÷ (3 × 2 × 1) = <b>84</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> When the order is forced (increasing, decreasing, alphabetical), you're really just <b>choosing</b> which items to use, not arranging them.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">19</span><span class="topic">Number theory</span></div>
       <img class="qimg" src="img/s6_q19.png" alt="Question image" width="202" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 37</span><ol>
+<li>999,999 = 999 × 1001.</li>
+<li>999 = 27 × 37 = 3³ × 37.</li>
+<li>1001 = 7 × 11 × 13.</li>
+<li>So 999,999 = 3³ × 7 × 11 × 13 × 37, and the largest prime factor is <b>37</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Split big numbers into famous pieces: 1001 = 7 × 11 × 13 and 999 = 27 × 37. Also 111 = 3 × 37.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">20</span><span class="topic">Counting</span></div>
       <img class="qimg" src="img/s6_q20.png" alt="Question image" width="236" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 30</span><ol>
+<li>A 4-digit palindrome looks like <i>abba</i>, with <i>a</i> from 1 to 9 and <i>b</i> from 0 to 9.</li>
+<li>Its digit sum is 2(<i>a</i> + <i>b</i>). It's divisible by 3 exactly when <i>a</i> + <i>b</i> is.</li>
+<li>For each <i>a</i>, the digits <i>b</i> from 0 to 9 that make <i>a</i> + <i>b</i> a multiple of 3: if <i>a</i> is a multiple of 3, <i>b</i> = 0, 3, 6, 9 (4 choices). Otherwise 3 choices.</li>
+<li><i>a</i> = 3, 6, 9 give 4 each (12). The other 6 values of <i>a</i> give 3 each (18).</li>
+<li>Total: 12 + 18 = <b>30</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Write the number with letters, use the divisibility rule on the letters, then count choices digit by digit.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">21</span><span class="topic">Counting</span></div>
       <img class="qimg" src="img/s6_q21.png" alt="Question image" width="235" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 69375</span><ol>
+<li>The odd digits are 1, 3, 5, 7, 9, so there are 5 × 5 × 5 = 125 such numbers.</li>
+<li>In each place (hundreds, tens, ones), each odd digit shows up 125 ÷ 5 = 25 times.</li>
+<li>So each place adds up to 25 × (1 + 3 + 5 + 7 + 9) = 25 × 25 = 625.</li>
+<li>Total = 625 × 100 + 625 × 10 + 625 × 1 = 625 × 111 = <b>69,375</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> To add many numbers built from digits, add place by place: count how often each digit shows up in each position.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">22</span><span class="topic">Counting (hard)</span></div>
       <img class="qimg" src="img/s6_q22.png" alt="Question image" width="240" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 49</span><ol>
+<li>Pennies just fill in whatever is left, so count the ways to use quarters, dimes and nickels for at most 50 cents.</li>
+<li><b>2 quarters:</b> nothing left, 1 way.</li>
+<li><b>1 quarter:</b> 25 cents left. Dimes 0, 1 or 2, then nickels 0 up to what fits: 6 + 4 + 2 = 12 ways.</li>
+<li><b>0 quarters:</b> 50 cents left. Dimes 0 to 5, then nickels: 11 + 9 + 7 + 5 + 3 + 1 = 36 ways.</li>
+<li>Total: 1 + 12 + 36 = <b>49</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Organize by the biggest coin first, then the next biggest. The smallest coin (pennies) always fills the gap, so it never adds extra cases.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">23</span><span class="topic">Number bases (hard)</span></div>
       <img class="qimg" src="img/s6_q23.png" alt="Question image" width="233" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 1462</span><ol>
+<li>The odometer only uses the 9 digits 0, 1, 2, 3, 5, 6, 7, 8, 9, so it is really counting in base 9.</li>
+<li>Turn the display into base 9 digits: digits below 4 stay, digits above 4 drop by 1. So 2005 becomes 2004 in base 9.</li>
+<li>2004 in base 9 = 2 × 729 + 0 × 81 + 0 × 9 + 4 = <b>1462</b>.</li>
+<li>Check by counting: numbers from 1 to 1999 with no 4: 2 × 9 × 9 × 9 − 1 = 1457. Then 2000, 2001, 2002, 2003 and 2005 add 5 more. 1457 + 5 = 1462. ✓</li></ol><div class="trick"><b>⚡ Trick:</b> Skipping one digit means counting in a smaller base. Rewrite the reading in base 9 and convert.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">24</span><span class="topic">Number theory (hard)</span></div>
       <img class="qimg" src="img/s6_q24.png" alt="Question image" width="238" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 13</span><ol>
+<li>From 10! on, every factorial contains 2 × 5 twice (from 2, 5, 10 and more), so it ends in at least 00. Those terms don't change the last two digits.</li>
+<li>So only 1! to 9! matter. Keep just the last two digits of each:
+  <br>1! = 1, 2! = 2, 3! = 6, 4! = 24, 5! = 120 → 20, 6! = 720 → 20, 7! = 5040 → 40, 8! = 40320 → 20, 9! = 362880 → 80.</li>
+<li>Add: 1 + 2 + 6 + 24 + 20 + 20 + 40 + 20 + 80 = 213.</li>
+<li>The last two digits are <b>13</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> For "last digits" of a huge sum, find when the terms start ending in zeros and ignore them. Then only keep the last two digits as you go.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">25</span><span class="topic">Geometry (hard)</span></div>
       <img class="qimg" src="img/s6_q25.png" alt="Question image" width="246" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 50</span><ol>
+<li><b>Upright squares.</b> Size 1: 4 × 4 = 16. Size 2: 3 × 3 = 9. Size 3: 2 × 2 = 4. Size 4: 1. Total 30.</li>
+<li><b>The trick:</b> every tilted square fits snugly inside an upright "frame" square, with its corners on the frame's sides. A frame of size <i>k</i> holds <i>k</i> squares: the frame itself plus <i>k</i> − 1 tilted ones.</li>
+<li>So count frames and multiply: size 1: 16 × 1 = 16. Size 2: 9 × 2 = 18. Size 3: 4 × 3 = 12. Size 4: 1 × 4 = 4.</li>
+<li>Total: 16 + 18 + 12 + 4 = <b>50</b>. (A computer check of every set of 4 dots agrees.)</li></ol><div class="trick"><b>⚡ Trick:</b> Tilted squares are hard to count directly. Instead, count the upright square that each one sits inside, and multiply by how many squares fit in it.</div></div>
     </div>
     </div>
   </div>
 
 </div>
 
+<div id="modal" onclick="if(event.target===this)closeSol()"><div class="box"><button class="close" onclick="closeSol()">Close ✕</button><div id="mbody"></div></div></div>
+
 <footer>Built for the Hansen MOEMs prep team · 2027 season</footer>
 
 <script>
+function toggle(btn) {
+  var sol = btn.nextElementSibling;
+  var shown = sol.classList.toggle('show');
+  if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+  btn.textContent = shown ? 'Hide' : btn.dataset.label;
+}
+function openSol(btn) {
+  var card = btn.closest('.prob');
+  var q = card.querySelector('.qimg').outerHTML;
+  var sol = card.querySelector('.solution').innerHTML;
+  document.getElementById('mbody').innerHTML = '<div class="qt">' + q + '</div><div class="solution show" style="display:block">' + sol + '</div>';
+  document.getElementById('modal').classList.add('show');
+}
+function closeSol() { document.getElementById('modal').classList.remove('show'); }
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSol(); });
+function showAll() {
+  document.querySelectorAll('.solution').forEach(function (s) { s.classList.add('show'); });
+}
 var total = 50 * 60, left = total, timer = null;
 function paint() {
   var m = Math.floor(left / 60), s = left % 60;
