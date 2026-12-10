@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escape the Frozen Arcade</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#e0f2fe;background:radial-gradient(ellipse at 50% 0%,#312e81 0%,#0f0a2e 55%,#05030f 100%);font-size:1.25vw}
+body:before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 2px,transparent 2px 4px);pointer-events:none;z-index:9}
+#snow{position:fixed;inset:0;pointer-events:none}
+#app{position:relative;height:100vh;display:grid;grid-template-rows:auto 1fr;gap:1.4vh;padding:1.6vh 2vw}
+#top{display:flex;align-items:center;justify-content:space-between;gap:2vw}
+#top h1{margin:0;font-size:2.5vw;letter-spacing:.08em;color:#f0abfc;text-shadow:0 0 12px #e879f9,0 0 30px #a21caf}
+#top .sub{font-size:1vw;letter-spacing:.2em;opacity:.7}
+#clock{font-family:"Courier New",monospace;font-weight:900;font-size:4.2vw;color:#22d3ee;text-shadow:0 0 18px #06b6d4;min-width:14vw;text-align:right}
+#clock.low{color:#f43f5e;text-shadow:0 0 18px #e11d48;animation:blink 1s infinite}
+#clock.paused{opacity:.5}
+@keyframes blink{50%{opacity:.55}}
+#doors{display:flex;gap:.7vw;align-items:center}
+#doors span{width:3.2vw;height:3.8vw;border-radius:.6vw .6vw .2vw .2vw;background:#1e1b4b;border:2px solid #4c1d95;display:flex;align-items:center;justify-content:center;font-size:1.6vw}
+#doors span.done{background:#14532d;border-color:#4ade80;box-shadow:0 0 12px #22c55e}
+#doors span.cur{border-color:#f0abfc;box-shadow:0 0 14px #e879f9;animation:pulse 1.2s infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+#main{display:grid;grid-template-columns:1fr 26%;gap:1.6vw;min-height:0}
+.panel{background:rgba(17,12,48,.82);border:2px solid rgba(232,121,249,.4);border-radius:18px;padding:2vh 1.6vw;min-height:0}
+#room{display:flex;flex-direction:column;position:relative;overflow:hidden}
+#room .tag{font-size:1vw;font-weight:900;letter-spacing:.2em;color:#fbbf24}
+#room h2{margin:.4vh 0 1vh;font-size:2.6vw;color:#f5d0fe}
+#story{font-size:1.5vw;line-height:1.45;opacity:.95}
+#visual{margin:3vh 0;font-size:2.6vw}
+#ask{font-size:1.9vw;font-weight:900;color:#fde68a}
+#holders{margin-top:auto;display:flex;flex-wrap:wrap;gap:.8vh .8vw}
+#holders div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:.7vh .9vw;font-size:1.05vw}
+#holders b{color:#22d3ee;margin-right:.4vw}
+#hintbox{display:none;margin-top:1.2vh;background:rgba(251,191,36,.14);border:2px solid #fbbf24;border-radius:12px;padding:1vh 1vw;font-size:1.3vw}
+#side{display:flex;flex-direction:column;gap:1.4vh;min-height:0}
+#side h3{margin:0 0 .8vh;font-size:.95vw;letter-spacing:.2em;color:#f0abfc}
+#evidence div{display:flex;justify-content:space-between;font-size:1.15vw;padding:.4vh 0;border-bottom:1px dashed rgba(255,255,255,.15)}
+#evidence div span:last-child{font-family:"Courier New",monospace;font-weight:900;color:#4ade80}
+#feed{flex:1;overflow:hidden}
+#feed div{font-size:1vw;padding:.45vh 0;border-bottom:1px solid rgba(255,255,255,.07);animation:fin .4s}
+@keyframes fin{from{opacity:0;transform:translateX(20px)}}
+#lobby{display:none;grid-column:1/-1;gap:3vw;align-items:center}
+#lobby .story{font-size:1.7vw;line-height:1.5;max-width:52vw}
+#lobby .url{font-size:1.8vw;font-weight:900;color:#22d3ee;word-break:break-all;margin-top:2vh}
+#lobby .code{font-size:7vw;font-weight:900;letter-spacing:.15em;color:#fbbf24;text-shadow:0 0 30px #f59e0b}
+#qr{background:#fff;border-radius:14px;padding:1vh;width:24vh;height:24vh;flex:none}
+#qr svg{width:100%;height:100%}
+#plist{display:flex;flex-wrap:wrap;gap:.8vh .8vw;margin-top:1.6vh}
+#plist span{background:rgba(255,255,255,.1);border-radius:999px;padding:.6vh 1.1vw;font-size:1.3vw;font-weight:800;animation:fin .4s}
+#flash{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(0,0,0,.6)}
+#flash .big{font-size:6vw;font-weight:900;text-align:center;animation:slam .5s ease-out}
+#flash .small{font-size:2vw;margin-top:1vh}
+#flash.ok .big{color:#4ade80;text-shadow:0 0 30px #22c55e}
+#flash.bad .big{color:#f43f5e;text-shadow:0 0 30px #e11d48}
+#flash.hint .big{color:#fbbf24;text-shadow:0 0 30px #f59e0b}
+@keyframes slam{from{transform:scale(2.4);opacity:0}to{transform:scale(1);opacity:1}}
+body.alarm{animation:alarm .25s 4}
+@keyframes alarm{50%{background:#7f1d1d}}
+#end{position:fixed;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#4c1d95 0%,#05030f 75%);text-align:center}
+#end h1{font-size:6vw;margin:0;color:#4ade80;text-shadow:0 0 30px #22c55e}
+#end.lost h1{color:#7dd3fc;text-shadow:0 0 30px #0ea5e9}
+#end .stats{font-size:2vw;margin:2vh 0;line-height:1.6}
+#end .crack{display:flex;flex-wrap:wrap;gap:1vw;justify-content:center;max-width:70vw}
+#end .crack span{background:rgba(255,255,255,.1);border-radius:12px;padding:.8vh 1.2vw;font-size:1.6vw;font-weight:800}
+#end .hh{margin-top:3vh;font-size:2.2vw}
+#confetti{position:fixed;inset:0;z-index:7;pointer-events:none}
+#wait{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;font-size:2vw;opacity:.8}
+#sound{position:fixed;right:1vw;bottom:1vh;z-index:10;font-size:1vw;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:.6vh 1vw;cursor:pointer;display:none}
+
+.lock3{display:flex;gap:.6em;justify-content:center;margin:.4em 0}
+.lock3 span{width:1.8em;height:2.2em;border-radius:.3em;background:#111827;border:3px solid #22d3ee;color:#22d3ee;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:1.4em;box-shadow:0 0 14px rgba(34,211,238,.6) inset}
+.crt{font-family:"Courier New",monospace;font-weight:900;color:#4ade80;background:#052e16;border:4px solid #14532d;border-radius:.5em;padding:.5em .8em;text-align:center;font-size:1.5em;letter-spacing:.06em;text-shadow:0 0 10px #4ade80}
+.emo{font-size:1.6em;text-align:center;margin:.3em 0}
+.doors{display:flex;gap:.6em;justify-content:center;margin:.4em 0}
+.doors .d{padding:1.4em .6em .4em;border-radius:.6em .6em .2em .2em;font-weight:900;color:#fff;min-width:4.2em;text-align:center}
+.d.red{background:#dc2626}.d.blue{background:#2563eb}.d.green{background:#16a34a}
+.grid{display:grid;grid-template-columns:repeat(3,2.3em);gap:.3em;justify-content:center;margin:.4em 0}
+.grid span{height:2.3em;border-radius:.3em;background:#1e1b4b;border:2px solid #a78bfa;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.2em;color:#c4b5fd}
+.grid span.hl{border-color:#fbbf24;color:#fbbf24;box-shadow:0 0 10px rgba(251,191,36,.6)}
+
+</style></head><body>
+<canvas id="snow"></canvas>
+<div id="wait">Waiting for the coach panel&hellip;</div>
+<div id="app" style="visibility:hidden">
+  <div id="top"><div><h1>&#10052;&#65039; ESCAPE THE FROZEN ARCADE</h1><div class="sub">FROSTBYTE LOCKED YOU IN. WORK TOGETHER TO GET OUT.</div></div>
+    <div id="doors"></div><div id="clock">40:00</div></div>
+  <div id="main">
+    <div id="lobby"><div style="flex:1"><div class="story">Frostbyte froze the arcade with the whole class inside. <b>6 locks. 40 minutes.</b><br>Every phone gets <b>different clues</b>, so nobody can do it alone. <b>Unmute and talk!</b> Wrong guesses set off the alarm and cost 20 seconds.</div>
+      <div class="url" id="jurl"></div><div style="font-size:1.6vw;margin-top:1vh">Code</div><div class="code" id="jcode"></div><div id="plist"></div></div><div id="qr"></div></div>
+    <div class="panel" id="room"><div class="tag" id="rtag"></div><h2 id="rname"></h2><div id="story"></div><div id="visual"></div><div id="ask"></div><div id="hintbox"></div><div id="holders"></div></div>
+    <div id="side"><div class="panel"><h3>EVIDENCE BOARD</h3><div id="evidence"></div></div><div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0"><h3>LOCK LOG</h3><div id="feed"></div></div></div>
+  </div>
+</div>
+<div id="flash"><div class="big" id="fbig"></div><div class="small" id="fsmall"></div></div>
+<div id="end"><h1 id="etitle"></h1><div class="stats" id="estats"></div><div class="crack" id="ecrack"></div><div class="hh">&#127876; Happy holidays! &#127876;</div></div>
+<canvas id="confetti"></canvas>
+<button id="sound">&#128264; Click once to turn on sound</button>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+const KEY='escape_fd23e9d2';const $=id=>document.getElementById(id);
+const JOIN=new URL('../escape.html',location.href).href;
+let V=null,actx=null,qrFor='';
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function mmss(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function sfx(k){if(!actx||!V||!V.sound)return;const t=actx.currentTime;const tone=(f,d,ty,st,v)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=ty;o.frequency.setValueAtTime(f,t+st);g.gain.setValueAtTime(v,t+st);g.gain.exponentialRampToValueAtTime(.001,t+st+d);o.connect(g).connect(actx.destination);o.start(t+st);o.stop(t+st+d)};
+ if(k==='unlock')[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',i*.09,.2));
+ if(k==='alarm')[0,.25,.5].forEach(s=>{tone(880,.18,'square',s,.18);tone(660,.18,'square',s+.12,.18)});
+ if(k==='hint')tone(440,.4,'sine',0,.2);
+ if(k==='join'){tone(660,.12,'triangle',0,.15);tone(990,.15,'triangle',.08,.12)}
+ if(k==='tick')tone(1200,.05,'square',0,.06);
+ if(k==='win')[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',i*.13,.2));
+ if(k==='lose')[392,330,262,196].forEach((f,i)=>tone(f,.4,'sawtooth',i*.2,.15))}
+$('sound').onclick=()=>{actx=new (window.AudioContext||window.webkitAudioContext)();$('sound').style.display='none';sfx('unlock')};
+const sc=$('snow'),sx=sc.getContext('2d');let fl=[];function sz(){sc.width=innerWidth;sc.height=innerHeight;fl=Array.from({length:90},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:Math.random()*2+.5,v:Math.random()*.6+.25}))}sz();addEventListener('resize',sz);
+(function sn(){sx.clearRect(0,0,sc.width,sc.height);sx.fillStyle='rgba(255,255,255,.6)';fl.forEach(f=>{f.y+=f.v;if(f.y>sc.height){f.y=-4;f.x=Math.random()*sc.width}sx.beginPath();sx.arc(f.x,f.y,f.r,0,7);sx.fill()});requestAnimationFrame(sn)})();
+function flash(cls,big,small,ms){const f=$('flash');f.className=cls;$('fbig').innerHTML=big;$('fsmall').innerHTML=small||'';f.style.display='flex';clearTimeout(flash.t);flash.t=setTimeout(()=>f.style.display='none',ms||2200)}
+function confetti(){const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const cols=['#f0abfc','#22d3ee','#4ade80','#fbbf24','#f43f5e','#fff'];const P=Array.from({length:240},()=>({x:Math.random()*c.width,y:-Math.random()*c.height,w:6+Math.random()*8,h:8+Math.random()*10,vy:2+Math.random()*4,vx:Math.random()*2-1,a:Math.random()*6,c:cols[Math.floor(Math.random()*cols.length)]}));let n=0;(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.a+=.1;if(p.y>c.height&&n<500)p.y=-10;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});if(++n<900)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
+function left(){if(!V)return 0;return V.pausedLeft!=null?V.pausedLeft:(V.endAt?V.endAt-Date.now():40*60000)}
+let lastTick=-1;
+setInterval(()=>{if(!V)return;const l=left();$('clock').textContent=mmss(l);$('clock').classList.toggle('low',l<120000&&V.phase==='room');$('clock').classList.toggle('paused',V.pausedLeft!=null);
+ const s=Math.ceil(l/1000);if(V.phase==='room'&&V.pausedLeft==null&&s<=30&&s>0&&s!==lastTick){lastTick=s;sfx('tick')}},250);
+function render(){$('wait').style.display='none';$('app').style.visibility='visible';if(V.sound&&!actx)$('sound').style.display='block';
+ const lobby=V.phase==='lobby';$('lobby').style.display=lobby?'flex':'none';$('room').style.display=lobby?'none':'flex';$('side').style.display=lobby?'none':'flex';
+ const link=JOIN+'#'+V.code;$('jurl').textContent=JOIN.replace(/^https?:\/\//,'');$('jcode').textContent=V.code;
+ if(lobby&&qrFor!==link&&window.qrcode){const q=qrcode(0,'M');q.addData(link);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true});qrFor=link}
+ $('plist').innerHTML=V.players.map(n=>`<span>${esc(n)}</span>`).join('')||'<span style="opacity:.6">Waiting for players&hellip;</span>';
+ $('doors').innerHTML=V.icons.map((ic,i)=>`<span class="${i<V.solvedCount?'done':(i===V.idx&&V.phase==='room'?'cur':'')}">${i<V.solvedCount?'&#128275;':ic}</span>`).join('');
+ if(V.room){$('rtag').textContent='LOCK '+(V.idx+1)+' OF '+V.icons.length;$('rname').innerHTML=V.room.icon+' '+V.room.name;$('story').innerHTML=V.room.story;$('visual').innerHTML=V.room.visual;$('ask').innerHTML=V.room.ask;
+  $('holders').innerHTML=V.holders.map(h=>`<div><b>Clue ${h[0]}</b>${h[1].length?h[1].map(esc).join(', '):'<i>nobody yet</i>'}</div>`).join('');
+  $('hintbox').style.display=V.hint?'block':'none';$('hintbox').innerHTML=V.hint?'&#128161; <b>Hint:</b> '+V.hint:''}
+ $('evidence').innerHTML=V.evidence.map(e=>`<div><span>${e[0]}</span><span>${e[1]}</span></div>`).join('')||'<div style="opacity:.6"><span>No locks cracked yet</span><span></span></div>';
+ $('feed').innerHTML=V.feed.slice().reverse().map(f=>`<div>${f}</div>`).join('');
+ if(V.phase==='end'){$('end').className=V.escaped?'':'lost';$('end').style.display='flex';$('etitle').innerHTML=V.escaped?'&#127881; YOU ESCAPED! &#127881;':'&#129482; FROZEN!';
+  $('estats').innerHTML=V.escaped?`Time left: <b>${mmss(V.finalLeft)}</b> &middot; Wrong guesses: <b>${V.wrong}</b> &middot; Hints: <b>${V.hints}</b>`:`Frostbyte wins this time. You cracked <b>${V.solvedCount}</b> of ${V.icons.length} locks.`;
+  $('ecrack').innerHTML=V.crackers.map(c=>`<span>&#128275; ${esc(c[0])}${c[1]>1?' &times;'+c[1]:''}</span>`).join('')}else $('end').style.display='none'}
+function onView(v){const o=V;V=v;render();if(!o)return;
+ if(v.players.length>o.players.length&&v.phase==='lobby')sfx('join');
+ if(v.lastWrong&&(!o.lastWrong||v.lastWrong.t!==o.lastWrong.t)){sfx('alarm');document.body.classList.remove('alarm');void document.body.offsetWidth;document.body.classList.add('alarm');flash('bad','&#128680; ALARM! &minus;20s',esc(v.lastWrong.who)+' tried '+esc(v.lastWrong.v),1500)}
+ if(v.solvedCount>o.solvedCount&&v.lastSolve){sfx('unlock');flash('ok','&#128275; UNLOCKED!',esc(v.lastSolve.who)+' cracked it: <b>'+esc(v.lastSolve.ans)+'</b>',2600)}
+ if(v.hint&&!o.hint&&v.idx===o.idx){sfx('hint');flash('hint','&#128161; HINT &minus;2:00','',1400)}
+ if(v.phase==='end'&&o.phase!=='end'){if(v.escaped){confetti();sfx('win')}else sfx('lose')}}
+try{const s=localStorage.getItem(KEY+'_view');if(s){V=JSON.parse(s);render()}}catch(e){}
+if('BroadcastChannel' in window)new BroadcastChannel(KEY).onmessage=e=>onView(e.data);
+else addEventListener('storage',e=>{if(e.key===KEY+'_view'&&e.newValue)onView(JSON.parse(e.newValue))});
+</script></body></html>

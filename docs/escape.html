@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Escape the Frozen Arcade</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#e0f2fe;background:radial-gradient(ellipse at 50% 0%,#312e81 0%,#0f0a2e 60%,#05030f 100%);background-attachment:fixed;font-size:16px}
+.wrap{max-width:560px;margin:0 auto;padding:14px}
+h1{margin:6px 0 2px;text-align:center;font-size:24px;letter-spacing:.06em;color:#f0abfc;text-shadow:0 0 12px #e879f9}
+.sub{text-align:center;opacity:.7;font-size:12px;letter-spacing:.16em;margin-bottom:12px}
+.card{background:rgba(17,12,48,.88);border:2px solid rgba(232,121,249,.4);border-radius:18px;padding:16px;margin-bottom:12px}
+label{display:block;font-weight:800;margin:10px 0 6px}
+input{width:100%;font:inherit;font-size:20px;padding:12px 14px;border-radius:12px;border:2px solid #7c3aed;background:#0f0a2e;color:#fff;outline:none;text-transform:uppercase}
+#name{text-transform:none}
+input:focus{border-color:#22d3ee}
+button{font:inherit;font-weight:900;border:none;border-radius:14px;padding:14px;font-size:19px;cursor:pointer;width:100%;color:#fff;background:linear-gradient(180deg,#d946ef,#9333ea);box-shadow:0 5px 0 #581c87;margin-top:12px}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #581c87}
+button:disabled{opacity:.5}
+.status{text-align:center;font-size:14px;opacity:.85;margin-top:10px;min-height:20px}
+.hud{display:flex;justify-content:space-between;font-weight:800;font-size:15px;margin-bottom:8px}
+.clock{font-family:"Courier New",monospace;color:#22d3ee;font-size:20px}
+.clock.low{color:#f43f5e}
+.tag{font-size:12px;font-weight:900;letter-spacing:.16em;color:#fbbf24}
+h2{margin:4px 0 6px;font-size:21px;color:#f5d0fe}
+.story{font-size:15px;line-height:1.45;opacity:.9}
+.ask{font-weight:900;color:#fde68a;margin-top:10px;font-size:17px}
+.vis{font-size:15px;margin:10px 0}
+.clue{background:linear-gradient(135deg,#0e7490,#155e75);border:2px solid #22d3ee;border-radius:14px;padding:12px 14px;margin-top:10px;font-size:17px;line-height:1.45;box-shadow:0 0 16px rgba(34,211,238,.35)}
+.clue b{display:block;font-size:12px;letter-spacing:.16em;color:#a5f3fc;margin-bottom:4px}
+.say{font-size:13px;text-align:center;opacity:.8;margin-top:8px}
+.hint{background:rgba(251,191,36,.15);border:2px solid #fbbf24;border-radius:12px;padding:10px;margin-top:10px;font-size:15px}
+.res{border-radius:14px;padding:12px;margin-top:12px;font-size:16px;line-height:1.45;animation:pop .35s}
+.res.ok{background:rgba(34,197,94,.2);border:2px solid #4ade80}
+.res.no{background:rgba(244,63,94,.2);border:2px solid #fb7185}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+.flash{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}
+.flash.g{background:radial-gradient(circle,rgba(74,222,128,.5),transparent 70%)}
+.flash.r{background:radial-gradient(circle,rgba(244,63,94,.5),transparent 70%)}
+.big-center{text-align:center;font-size:19px;line-height:1.55;padding:10px 0}
+.hidden{display:none}
+
+.lock3{display:flex;gap:.6em;justify-content:center;margin:.4em 0}
+.lock3 span{width:1.8em;height:2.2em;border-radius:.3em;background:#111827;border:3px solid #22d3ee;color:#22d3ee;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:1.4em;box-shadow:0 0 14px rgba(34,211,238,.6) inset}
+.crt{font-family:"Courier New",monospace;font-weight:900;color:#4ade80;background:#052e16;border:4px solid #14532d;border-radius:.5em;padding:.5em .8em;text-align:center;font-size:1.5em;letter-spacing:.06em;text-shadow:0 0 10px #4ade80}
+.emo{font-size:1.6em;text-align:center;margin:.3em 0}
+.doors{display:flex;gap:.6em;justify-content:center;margin:.4em 0}
+.doors .d{padding:1.4em .6em .4em;border-radius:.6em .6em .2em .2em;font-weight:900;color:#fff;min-width:4.2em;text-align:center}
+.d.red{background:#dc2626}.d.blue{background:#2563eb}.d.green{background:#16a34a}
+.grid{display:grid;grid-template-columns:repeat(3,2.3em);gap:.3em;justify-content:center;margin:.4em 0}
+.grid span{height:2.3em;border-radius:.3em;background:#1e1b4b;border:2px solid #a78bfa;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.2em;color:#c4b5fd}
+.grid span.hl{border-color:#fbbf24;color:#fbbf24;box-shadow:0 0 10px rgba(251,191,36,.6)}
+
+</style></head><body>
+<div class="flash" id="flash"></div>
+<div class="wrap">
+  <h1>&#10052;&#65039; ESCAPE THE FROZEN ARCADE</h1><div class="sub">WORK TOGETHER &middot; TALK IT OUT</div>
+  <div id="joinv" class="card">
+    <label for="code">Game code</label><input id="code" inputmode="numeric" maxlength="4" placeholder="4 digits" autocomplete="off">
+    <label for="name">Gamer name</label><input id="name" maxlength="16" placeholder="e.g. NoScopeNinja" autocomplete="off">
+    <button id="joinbtn">JOIN &#128275;</button>
+    <div class="status" id="jstatus"></div>
+    <p style="font-size:13px;opacity:.65;margin:12px 0 0">Use a gamer name, not your real name. Everyone sees it on the big screen.</p>
+  </div>
+  <div id="gamev" class="hidden"><div class="hud"><span id="me"></span><span class="clock" id="clock"></span></div><div class="card" id="gcard"></div><div class="status" id="gstatus"></div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const PREFIX='moems-escape-fd23e9d2-';const $=id=>document.getElementById(id);
+let cid=sessionStorage.getItem('esc_cid')||localStorage.getItem('esc_cid');if(!cid){cid=Math.random().toString(36).slice(2)+Date.now().toString(36)}sessionStorage.setItem('esc_cid',cid);localStorage.setItem('esc_cid',cid);
+$('name').value=localStorage.getItem('esc_name')||'';
+const hashCode=(location.hash.match(/\d{4}/)||[])[0];$('code').value=hashCode||localStorage.getItem('esc_code')||'';
+let peer=null,conn=null,V=null,joined=false,retryT=null,lastKey='',cool=0;
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function st(t){(joined?$('gstatus'):$('jstatus')).textContent=t}
+$('joinbtn').onclick=()=>{const code=$('code').value.trim(),name=$('name').value.trim().replace(/[<>]/g,'');
+ if(!/^\d{4}$/.test(code)){st('Type the 4-digit code from the big screen.');return}if(!name){st('Pick a gamer name.');return}
+ localStorage.setItem('esc_code',code);localStorage.setItem('esc_name',name);$('joinbtn').disabled=true;st('Connecting...');start()};
+function start(){if(peer&&!peer.destroyed){if(peer.open)connect();return}
+ peer=new Peer();peer.on('open',connect);
+ peer.on('error',e=>{if(e.type==='peer-unavailable'){st(joined?'Lost connection. Reconnecting...':'Game not found. Check the code, or wait for the coach to open the game.');$('joinbtn').disabled=false}else st('Connection problem ('+e.type+'). Retrying...');retry()});
+ peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}})}
+function retry(){clearTimeout(retryT);retryT=setTimeout(()=>{if(!conn||!conn.open){if(peer&&peer.destroyed)peer=null;start()}},3000)}
+function connect(){if(conn&&conn.open)return;conn=peer.connect(PREFIX+localStorage.getItem('esc_code'),{reliable:true});
+ conn.on('open',()=>{conn.send({t:'join',cid,name:localStorage.getItem('esc_name')});st('')});
+ conn.on('data',onData);conn.on('close',()=>{st('Disconnected. Reconnecting...');retry()});conn.on('error',()=>retry());setTimeout(()=>{if(!conn.open)retry()},6000)}
+function flash(c){const f=$('flash');f.className='flash '+c;f.style.opacity=1;setTimeout(()=>f.style.opacity=0,500);if(navigator.vibrate)navigator.vibrate(c==='g'?[60,40,60]:250)}
+function onData(d){if(d.t==='banned'){st('The coach removed you from this game.');conn.close();return}
+ if(d.t==='result'){flash(d.ok?'g':'r');if(!d.ok){cool=Date.now()+8000;st('Wrong code! Alarm! Wait 8 seconds and talk to your team.')}else st('');return}
+ if(d.t!=='state')return;if(!joined){joined=true;$('joinv').classList.add('hidden');$('gamev').classList.remove('hidden')}
+ const k=d.phase+d.idx+d.solvedCount;const keep=(k===lastKey)&&$('guess')?$('guess').value:'';lastKey=k;V=d;render(keep)}
+function left(){return V.pausedLeft!=null?V.pausedLeft:(V.endAt?V.endAt-Date.now():40*60000)}
+setInterval(()=>{if(!V)return;const s=Math.max(0,Math.ceil(left()/1000));$('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+(V.pausedLeft!=null?' ⏸':'');$('clock').classList.toggle('low',s<120);
+ const b=$('trybtn');if(b){const w=Math.ceil((cool-Date.now())/1000);b.disabled=w>0;b.textContent=w>0?'WAIT '+w+'s':'TRY THE LOCK 🔓'}},250);
+function render(keep){$('me').textContent=V.name;let h='';
+ if(V.phase==='lobby')h=`<div class="big-center">&#9989; You're in, <b>${esc(V.name)}</b>!<br>${V.n} player${V.n===1?'':'s'} in the arcade.<br><span style="opacity:.75">Watch the big screen. When the game starts, you'll get secret clues that nobody else has.</span></div>`;
+ else if(V.phase==='end')h=`<div class="big-center">${V.escaped?'&#127881; <b>YOU ESCAPED!</b> &#127881;':'&#129482; <b>FROZEN!</b> Frostbyte wins this time.'}<br>&#127876; Happy holidays! &#127876;</div>`;
+ else{const r=V.room;h=`<div class="tag">LOCK ${V.idx+1} OF ${V.total}</div><h2>${r.icon} ${r.name}</h2><div class="story">${r.story}</div><div class="vis">${r.visual}</div><div class="ask">${r.ask}</div>`;
+  h+=V.clues.length?V.clues.map(c=>`<div class="clue"><b>YOUR SECRET CLUE ${c[0]}</b>${c[1]}</div>`).join('')+'<div class="say">&#128227; Read your clue out loud. Others have different clues!</div>':'<div class="say">Clues are being dealt...</div>';
+  if(V.hint)h+=`<div class="hint">&#128161; <b>Hint:</b> ${V.hint}</div>`;
+  if(V.justSolved)h+=`<div class="res ok">&#128275; <b>UNLOCKED</b> by ${esc(V.justSolved.who)}: ${esc(V.justSolved.ans)}<br>Next lock coming up...</div>`;
+  else if(V.pausedLeft!=null)h+=`<div class="res no">&#9208; Paused. Listen to the coach.</div>`;
+  else h+=`<input id="guess" placeholder="Answer" autocomplete="off" maxlength="20"><button id="trybtn">TRY THE LOCK &#128275;</button>`}
+ $('gcard').innerHTML=h;if(keep&&$('guess'))$('guess').value=keep}
+document.addEventListener('click',e=>{if(e.target.id!=='trybtn')return;const g=$('guess'),v=g.value.trim();if(!v){g.focus();return}
+ if(Date.now()<cool)return;if(!conn||!conn.open){st('Not connected yet. Hang on...');return}conn.send({t:'guess',cid,room:V.idx,v:v.slice(0,20)});g.value=''});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='guess')$('trybtn')&&$('trybtn').click();if(e.target.id==='code'||e.target.id==='name')$('joinbtn').click()}});
+if(hashCode&&$('name').value)$('joinbtn').click();
+</script></body></html>
