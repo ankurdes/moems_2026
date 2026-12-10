@@ -1,0 +1,19 @@
+docs/season/day07_coach_5abb6947.html
+  s_e96c2c9c35af4f::t_506248a0bdb0b7 136-140
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e8005d8e33b90233a29cdf5fc232011f11bfb79c",
+  "prompts": {},
+  "sessions": {
+    "s_e96c2c9c35af4f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_e96c2c9c35af4f",
+        "model": "unknown"
+      },
+      "human_author": "Ankur Desai (ankurdes) <ankurdes@cisco.com>"
+    }
+  }
+}
