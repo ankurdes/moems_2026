@@ -1,0 +1,21 @@
+docs/season/day07.html
+  s_be6f100d5c7312::t_14255e82a366bb 128
+docs/season/day07_coach_5abb6947.html
+  s_be6f100d5c7312::t_adbf844a1da704 129
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8a9bbe85d575b17d3ebfaa2d2169368c3c038f7f",
+  "prompts": {},
+  "sessions": {
+    "s_be6f100d5c7312": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_be6f100d5c7312",
+        "model": "unknown"
+      },
+      "human_author": "Ankur Desai (ankurdes) <ankurdes@cisco.com>"
+    }
+  }
+}
