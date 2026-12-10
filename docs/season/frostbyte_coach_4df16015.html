@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Boss Battle &middot; Coach panel</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f1f5f9;color:#0f172a;font-size:15px}
+.coachbar{background:#dc2626;color:#fff;text-align:center;font-weight:800;padding:6px;letter-spacing:.06em}
+header{background:linear-gradient(135deg,#0b1630,#1e3a8a);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.4em}
+.wrap{display:grid;grid-template-columns:300px 1fr;gap:14px;padding:14px;max-width:1400px;margin:0 auto}
+.card{background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,.07);margin-bottom:14px}
+h2{margin:0 0 8px;font-size:1.05em;color:#1e3a8a}
+button{font:inherit;font-weight:700;border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:8px 12px;cursor:pointer}
+button:hover{background:#e2e8f0}
+button.pri{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
+button.danger{background:#fff;color:#dc2626;border-color:#fca5a5}
+button.on{background:#16a34a;color:#fff;border-color:#16a34a}
+button.healon{background:#dc2626;color:#fff;border-color:#dc2626}
+.items{list-style:none;margin:0;padding:0;max-height:62vh;overflow:auto}
+.items li{padding:6px 8px;border-radius:6px;cursor:pointer;display:flex;justify-content:space-between;gap:6px;font-size:.92em}
+.items li:hover{background:#e2e8f0}
+.items li.cur{background:#1e3a8a;color:#fff}
+.items li .ph{opacity:.6;font-size:.85em}
+.hp{font-size:1.25em;font-weight:900}
+.bar{height:12px;background:#fee2e2;border-radius:8px;overflow:hidden;margin:6px 0}
+.bar div{height:100%;background:#e11d48}
+.q{font-size:1.15em;line-height:1.45;margin:6px 0 10px}
+.small{font-size:.85em;color:#64748b}
+.opts div{padding:5px 8px;border-radius:6px;margin:3px 0;background:#f8fafc}
+.opts div.c{background:#dcfce7;font-weight:700}
+.opts div.imp{background:#fee2e2;font-weight:700}
+.ans{background:#ecfdf5;border-left:5px solid #16a34a;padding:8px 12px;border-radius:6px;margin:8px 0}
+.notes{background:#fffbeb;border-left:5px solid #f59e0b;padding:8px 12px;border-radius:6px;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+table.aw{border-collapse:collapse;width:100%;margin-top:8px}
+table.aw td,table.aw th{padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:left}
+input[type=text],input[type=number],select{font:inherit;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px}
+.teamin input{width:100%;margin:3px 0}
+.run td{padding:3px 8px 3px 0;vertical-align:top}
+.part{border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;margin:6px 0}
+kbd{background:#e2e8f0;border-radius:4px;padding:0 5px;font-size:.85em}
+</style></head><body>
+<div class="coachbar">COACH COPY &middot; contains answers &middot; do not share this tab</div>
+<header><h1>&#127876; Boss Battle: Defeat Frostbyte &middot; Wed, Dec 16, 2026</h1>
+<div class="row" style="margin:0"><button class="pri" id="openscreen">Open boss screen &#8599;</button><button id="soundbtn"></button></div></header>
+<div class="wrap">
+ <div>
+  <div class="card"><h2>Boss HP</h2><div class="hp" id="hp"></div><div class="bar"><div id="hpbar"></div></div><div class="small" id="shieldtxt"></div></div>
+  <div class="card"><h2>Rounds</h2><ul class="items" id="items"></ul></div>
+  <div class="card"><h2>Teams</h2>
+   <div class="row">Teams: <select id="nteams"></select> HP per team: <input type="number" id="hpper" style="width:70px"></div>
+   <div class="teamin" id="teamin"></div>
+   <div class="small">Type the gamer names the teams pick. They only live in this browser.</div></div>
+ </div>
+ <div>
+  <div class="card" id="cur"></div>
+  <div class="card"><h2>Run sheet (50 min)</h2>
+   <table class="run"><tr><td>0&ndash;3</td><td><b>Lobby.</b> Teams of 3, pick gamer names, type them in on the left.</td></tr>
+   <tr><td>3&ndash;11</td><td><b>Math Shorts.</b> 5 cards, 30 s each. Teams vote A/B/C in chat, then reveal. 20 dmg per team that voted right.</td></tr>
+   <tr><td>11&ndash;24</td><td><b>Speed Strikes.</b> 8 problems, 90 s each. First correct team 40, other correct teams 20.</td></tr>
+   <tr><td>24&ndash;31</td><td><b>Find the Impostor.</b> 3 rounds. Spotting it 30, explaining why +15.</td></tr>
+   <tr><td>31&ndash;37</td><td><b>Rage Attack.</b> Estimation. Closest team within 25% deals 100. If nobody is within 25%, click Boss heals.</td></tr>
+   <tr><td>37&ndash;47</td><td><b>Final Boss.</b> 10 min. Boss problem 100 per team, each minion 50 per team.</td></tr>
+   <tr><td>47&ndash;50</td><td><b>Victory screen</b> and leaderboard. Use Final blow if the boss is still standing.</td></tr></table>
+   <p class="small">The boss has a shield: it can&rsquo;t drop below 10% HP until the Final Boss round, so the win always lands at the end. Short on time? Skip Speed Strikes 7 and 8.</p>
+   <p class="small"><b>Setup:</b> click <i>Open boss screen</i>, then in Webex share <b>that window only</b> (not your whole screen). Drive everything from this tab. Keys: <kbd>&rarr;</kbd> next, <kbd>&larr;</kbd> back, <kbd>R</kbd> reveal, <kbd>T</kbd> timer. If the screen shows "Waiting", click any button here once. To hear sounds in Webex, tick "Share computer audio" and click the sound button on the boss screen once.</p>
+   <div class="row"><button class="danger" id="reset">Reset game</button></div></div>
+ </div>
+</div>
+<script>
+const KEY='frostbyte_fd23e9d2', SCREEN='frostbyte_fd23e9d2.html';
+const ITEMS=[{"id": "sh1", "phase": "shorts", "title": "Loot box odds", "q": "A loot box has a 1% chance to drop a legendary skin. You open 100 boxes. What is the chance you get at least one legendary?", "opts": ["100%, it is guaranteed", "About 63%", "About 37%"], "corr": 1, "ans": "B) About 63%", "why": "Each box misses 99% of the time. Missing all 100 is 0.99<sup>100</sup> &asymp; 37%, so you get at least one only about 63% of the time. 100 tries at 1% is not a guarantee.", "timer": 30, "awards": [{"k": "right", "label": "Voted right", "dmg": 20}], "heal": 0}, {"id": "sh2", "phase": "shorts", "title": "Birthday lobby", "q": "There are 23 players in a lobby. What is the chance that two of them share a birthday?", "opts": ["About 6%", "About 25%", "About 50%"], "corr": 2, "ans": "C) About 50%", "why": "It is about 50.7%. There are 253 different pairs of players, and every pair is a chance for a match. That is why it climbs so fast.", "timer": 30, "awards": [{"k": "right", "label": "Voted right", "dmg": 20}], "heal": 0}, {"id": "sh3", "phase": "shorts", "title": "Fold it 42 times", "q": "A sheet of paper is 0.1 mm thick. If you could fold it in half 42 times, how thick would it be?", "opts": ["Taller than a skyscraper", "Taller than Mount Everest", "It reaches past the Moon"], "corr": 2, "ans": "C) It reaches past the Moon", "why": "Every fold doubles it. 0.1 mm &times; 2<sup>42</sup> &asymp; 440,000 km. The Moon is about 384,000 km away. Doubling gets huge fast.", "timer": 30, "awards": [{"k": "right", "label": "Voted right", "dmg": 20}], "heal": 0}, {"id": "sh4", "phase": "shorts", "title": "Headset and mouse", "q": "A gaming headset and a mouse cost $110 together. The headset costs $100 more than the mouse. How much is the mouse?", "opts": ["$10", "$5", "$1"], "corr": 1, "ans": "B) $5", "why": "Mouse $5, headset $105. If the mouse were $10, the headset would be $110 and the total would be $120.", "timer": 30, "awards": [{"k": "right", "label": "Voted right", "dmg": 20}], "heal": 0}, {"id": "sh5", "phase": "shorts", "title": "Three chests", "q": "There are three chests and one has the loot. You pick chest 1. The host, who knows where the loot is, opens chest 3 and it is empty. Should you switch to chest 2?", "opts": ["Switch: you win 2/3 of the time", "Does not matter, it is 50/50", "Stay: you win 2/3 of the time"], "corr": 0, "ans": "A) Switch: you win 2/3 of the time", "why": "Your first pick is right only 1/3 of the time. The other 2/3 of the time the loot is in a chest you did not pick, and the host just showed you which one.", "timer": 30, "awards": [{"k": "right", "label": "Voted right", "dmg": 20}], "heal": 0}, {"id": "sp1", "phase": "speed", "title": "Speed Strike 1", "q": "Your character has 240 HP. Every hit takes away 15% of your <b>max</b> HP. How many hits knock you out?", "ans": "7 hits", "why": "15% of 240 = 36. After 6 hits you have 240 &minus; 216 = 24 HP left, so the 7th hit finishes you.", "timer": 90, "awards": [{"k": "first", "label": "1st correct", "dmg": 40, "single": true, "ex": "s"}, {"k": "ok", "label": "Correct", "dmg": 20, "ex": "s"}], "heal": 0}, {"id": "sp2", "phase": "speed", "title": "Speed Strike 2", "q": "A battle pass has 100 tiers. You get 1 tier every day, plus 1 bonus tier every Saturday. You start on a Monday. On which day do you reach tier 100?", "ans": "Day 88", "why": "Each full week gives 8 tiers. After 12 weeks (84 days) you have 96. Days 85, 86, 87, 88 give 97 to 100.", "timer": 90, "awards": [{"k": "first", "label": "1st correct", "dmg": 40, "single": true, "ex": "s"}, {"k": "ok", "label": "Correct", "dmg": 20, "ex": "s"}], "heal": 0}, {"id": "sp3", "phase": "speed", "title": "Speed Strike 3", "q": "In \"The Twelve Days of Christmas\" you get 1 gift on day 1, then 2 + 1 = 3 gifts on day 2, then 3 + 2 + 1 = 6 gifts on day 3, and so on. How many gifts in total over all 12 days?", "ans": "364 gifts", "why": "The day totals are 1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66, 78. They add to 364, one gift for almost every day of the year.", "timer": 90, "awards": [{"k": "first", "label": "1st correct", "dmg": 40, "single": true, "ex": "s"}, {"k": "ok", "label": "Correct", "dmg": 20, "ex": "s"}], "heal": 0}, {"id": "sp4", "phase": "speed", "title": "Speed Strike 4", "q": "A 4&times;4&times;4 block is built from 64 small cubes and the whole outside is painted. How many small cubes have no paint at all?", "ans": "8 cubes", "why": "Peel off the outer layer and a 2&times;2&times;2 block is left in the middle: 8 cubes.", "timer": 90, "awards": [{"k": "first", "label": "1st correct", "dmg": 40, "single": true, "ex": "s"}, {"k": "ok", "label": "Correct", "dmg": 20, "ex": "s"}], "heal": 0}, {"id": "sp5", "phase": "speed", "title": "Speed Strike 5", "q": "A squad's wins to losses are 5 : 3. They win their next 8 games, and now it is 3 : 1. How many games had they played before the streak?", "ans": "16 games", "why": "Say 5k wins and 3k losses. Then 5k + 8 = 3 &times; 3k, so k = 2. That is 10 wins and 6 losses, 16 games.", "timer": 90, "awards": [{"k": "first", "label": "1st correct", "dmg": 40, "single": true, "ex": "s"}, {"k": "ok", "label": "Correct", "dmg": 20, "ex": "s"}], "heal": 0}, {"id": "sp6", "phase": "speed", "title": "Speed Strike 6", "q": "What is the smaller angle between the hands of a clock at 3:20?", "ans": "20&deg;", "why": "The minute hand is at 120&deg;. The hour hand has moved a third of the way from 3 to 4: 90&deg; + 10&deg; = 100&deg;. 120 &minus; 100 = 20&deg;.", "timer": 90, "awards": [{"k": "first", "label": "1st correct", "dmg": 40, "single": true, "ex": "s"}, {"k": "ok", "label": "Correct", "dmg": 20, "ex": "s"}], "heal": 0}, {"id": "sp7", "phase": "speed", "title": "Speed Strike 7", "q": "At the end of a match, 10 players each fist-bump every other player exactly once. How many fist-bumps is that?", "ans": "45", "why": "Each of the 10 players bumps 9 others: 90. Every bump got counted twice, so 45.", "timer": 90, "awards": [{"k": "first", "label": "1st correct", "dmg": 40, "single": true, "ex": "s"}, {"k": "ok", "label": "Correct", "dmg": 20, "ex": "s"}], "heal": 0}, {"id": "sp8", "phase": "speed", "title": "Speed Strike 8", "q": "A game costs $80 in a holiday sale that takes 20% off. What was the original price?", "ans": "$100", "why": "$80 is 80% of the original. 80 &divide; 0.8 = 100. (Not $96: that adds 20% of $80, which is the wrong base.)", "timer": 90, "awards": [{"k": "first", "label": "1st correct", "dmg": 40, "single": true, "ex": "s"}, {"k": "ok", "label": "Correct", "dmg": 20, "ex": "s"}], "heal": 0}, {"id": "im1", "phase": "impostor", "title": "Impostor Round 1", "q": "Three of these are true. One is the impostor. Find it!", "opts": ["25% of 80 = 80% of 25", "2<sup>3</sup> &times; 2<sup>4</sup> = 2<sup>7</sup>", "&minus;3<sup>2</sup> = 9", "1 + 3 + 5 + 7 + 9 = 5<sup>2</sup>"], "corr": 2, "ans": "The impostor is C", "why": "&minus;3<sup>2</sup> means &minus;(3<sup>2</sup>) = &minus;9. Only (&minus;3)<sup>2</sup> is 9. The others are true: both sides of A are 20, B adds the powers, and odd numbers in a row always add to a square.", "timer": 90, "awards": [{"k": "spot", "label": "Spotted it", "dmg": 30}, {"k": "why", "label": "Explained why", "dmg": 15}], "heal": 0}, {"id": "im2", "phase": "impostor", "title": "Impostor Round 2", "q": "Three of these are true. One is the impostor. Find it!", "opts": ["The average of 2 and 8 is 5", "0.1 &times; 0.2 = 0.02", "1/2 + 1/3 = 5/6", "Drive to grandma's at 30 mph and back at 60 mph, and your average speed is 45 mph"], "corr": 3, "ans": "The impostor is D", "why": "Say it is 60 miles each way: 2 hours there and 1 hour back. 120 miles in 3 hours is 40 mph. You spend more time at the slow speed, so the average is not 45.", "timer": 90, "awards": [{"k": "spot", "label": "Spotted it", "dmg": 30}, {"k": "why", "label": "Explained why", "dmg": 15}], "heal": 0}, {"id": "im3", "phase": "impostor", "title": "Impostor Round 3", "q": "Three of these are true. One is the impostor. Find it!", "opts": ["A triangle with sides 5, 12, 13 has a right angle", "A 10% raise and then a 10% pay cut puts you back where you started", "The angles of a pentagon add up to 540&deg;", "A circle with diameter 10 has area 25&pi;"], "corr": 1, "ans": "The impostor is B", "why": "$100 becomes $110, and then 10% of $110 is cut: $99. The cut is taken from the bigger number. The others are true: 25 + 144 = 169, (5 &minus; 2) &times; 180 = 540, and the radius is 5.", "timer": 90, "awards": [{"k": "spot", "label": "Spotted it", "dmg": 30}, {"k": "why", "label": "Explained why", "dmg": 15}], "heal": 0}, {"id": "rage", "phase": "rage", "title": "Rage Attack: the boss is healing!", "q": "Estimate! How many <b>seconds</b> old is a 13-year-old?<br><span class=\"small\">The closest team stops the heal, but only if they are within 25% of the real answer.</span>", "ans": "About 410 million seconds", "why": "13 &times; 365 &times; 24 &times; 60 &times; 60 &asymp; 410,000,000. Within 25% means anything from about 310 million to 510 million.", "notes": "Backup question if you want a second one: how many times does your heart beat in a year? At 70 beats a minute it is about 37 million.", "timer": 60, "awards": [{"k": "closest", "label": "Closest (within 25%)", "dmg": 100, "single": true}], "heal": 150}, {"id": "final", "phase": "final", "title": "Final Boss", "timer": 600, "q": "Work on any of these. Every team that solves one deals its damage.", "parts": [{"k": "boss", "tag": "BOSS", "dmg": 100, "q": "The staircase to the boss room has 10 steps. You can climb 1 or 2 steps at a time. How many different ways can you climb to the top?", "ans": "89 ways", "why": "Your last move is either a 1-step or a 2-step, so ways(n) = ways(n&minus;1) + ways(n&minus;2). 1, 2, 3, 5, 8, 13, 21, 34, 55, 89. The Fibonacci numbers!"}, {"k": "m1", "tag": "MINION", "dmg": 50, "q": "Find the smallest number bigger than 1 that leaves remainder 1 when divided by 2, 3, 4, 5 and 6.", "ans": "61", "why": "One less than the number must be a multiple of 2, 3, 4, 5 and 6. The smallest is 60, so the number is 61."}, {"k": "m2", "tag": "MINION", "dmg": 50, "q": "Two consecutive even numbers multiply to 528. What is their sum?", "ans": "46", "why": "&radic;528 is about 23, so try 22 &times; 24 = 528. 22 + 24 = 46."}], "awards": [{"k": "boss", "label": "Boss problem", "dmg": 100}, {"k": "m1", "label": "Minion 1", "dmg": 50}, {"k": "m2", "label": "Minion 2", "dmg": 50}], "heal": 0}];
+const PL={lobby:'Lobby',shorts:'Phase 1 · Math Shorts',speed:'Phase 2 · Speed Strikes',impostor:'Phase 3 · Find the Impostor',rage:'Rage Attack!',final:'Final Boss'};
+const fresh=()=>({teams:['Team 1','Team 2','Team 3','Team 4'],hpPer:350,idx:-1,revealed:false,aw:{},heal:{},timerEnd:null,timerDur:0,blow:false,sound:true});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+const bc=('BroadcastChannel' in window)?new BroadcastChannel(KEY):null;
+const $=id=>document.getElementById(id);
+function calc(){const hpMax=S.hpPer*S.teams.length,floor=Math.round(hpMax*.1);let hp=hpMax;const dmg=S.teams.map(()=>0);
+ ITEMS.forEach(it=>{S.teams.forEach((t,ti)=>it.awards.forEach(a=>{if(S.aw[it.id+'|'+ti+'|'+a.k]){hp-=a.dmg;dmg[ti]+=a.dmg}}));
+  if(S.heal[it.id])hp+=it.heal;hp=Math.min(hp,hpMax);if(it.phase!=='final')hp=Math.max(hp,floor)});
+ hp=Math.max(0,hp);if(S.blow)hp=0;const cur=ITEMS[S.idx];
+ return {hp,hpMax,floor,dmg,shield:hp>0&&hp<=floor&&!(cur&&cur.phase==='final')}}
+function view(){const c=calc(),it=ITEMS[S.idx];
+ const v={teams:S.teams,dmg:c.dmg,hp:c.hp,hpMax:c.hpMax,shield:c.shield,victory:c.hp<=0,sound:S.sound,revealed:S.revealed,timerEnd:S.timerEnd,timerDur:S.timerDur};
+ if(!it)return Object.assign(v,{phase:'lobby',phaseLabel:'Lobby',title:'&#9888;&#65039; A wild boss appears!',q:'Form your teams of 3 and pick a gamer name. Every correct answer damages the boss.'});
+ Object.assign(v,{phase:it.phase,phaseLabel:PL[it.phase],title:it.title,q:it.q,opts:it.opts||null});
+ if(it.parts)v.parts=it.parts.map(p=>({tag:p.tag,dmg:p.dmg,q:p.q,ans:S.revealed?p.ans:'',why:S.revealed?p.why:''}));
+ if(S.revealed){v.corr=it.corr;v.ans=it.parts?'':it.ans;v.why=it.parts?'':it.why}
+ return v}
+function push(){localStorage.setItem(KEY,JSON.stringify(S));const v=view();localStorage.setItem(KEY+'_view',JSON.stringify(v));if(bc)bc.postMessage(v);render()}
+function go(i){S.idx=Math.max(-1,Math.min(ITEMS.length-1,i));S.revealed=false;S.timerEnd=null;push()}
+function toggleTimer(){const it=ITEMS[S.idx];if(!it)return;if(S.timerEnd){S.timerEnd=null}else{S.timerDur=it.timer;S.timerEnd=Date.now()+it.timer*1000}push()}
+function award(id,ti,k){const it=ITEMS.find(x=>x.id===id),a=it.awards.find(x=>x.k===k),key=id+'|'+ti+'|'+k,on=!S.aw[key];
+ if(on){if(a.single)S.teams.forEach((t,j)=>delete S.aw[id+'|'+j+'|'+k]);if(a.ex)it.awards.forEach(b=>{if(b.ex===a.ex)delete S.aw[id+'|'+ti+'|'+b.k]});S.aw[key]=true}else delete S.aw[key];push()}
+function itemDmg(it){let d=0;S.teams.forEach((t,ti)=>it.awards.forEach(a=>{if(S.aw[it.id+'|'+ti+'|'+a.k])d+=a.dmg}));return d}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){const c=calc();$('hp').textContent='HP '+c.hp+' / '+c.hpMax;$('hpbar').style.width=(c.hp/c.hpMax*100)+'%';
+ $('shieldtxt').textContent=c.hp<=0?'Defeated! Victory screen is showing.':c.shield?'Shield up at '+c.floor+' HP until the Final Boss.':'Shield floor: '+c.floor+' HP (until the Final Boss).';
+ $('soundbtn').textContent=S.sound?'🔊 Sound on':'🔇 Sound off';
+ $('items').innerHTML=`<li class="${S.idx===-1?'cur':''}" data-i="-1"><span>Lobby</span></li>`+ITEMS.map((it,i)=>`<li class="${i===S.idx?'cur':''}" data-i="${i}"><span><span class="ph">${PL[it.phase].replace(/^Phase \d · /,'')}</span><br>${it.title}</span><span>${itemDmg(it)||''}</span></li>`).join('');
+ $('nteams').innerHTML=[2,3,4,5,6].map(n=>`<option ${n===S.teams.length?'selected':''}>${n}</option>`).join('');$('hpper').value=S.hpPer;
+ if(document.activeElement.closest&&!document.activeElement.closest('#teamin'))$('teamin').innerHTML=S.teams.map((t,i)=>`<input type="text" data-t="${i}" value="${esc(t)}">`).join('');
+ const it=ITEMS[S.idx];let h='';
+ if(!it){h=`<h2>Lobby</h2><p class="q">The screen shows "A wild boss appears!" and the team names. Get teams of 3 and their gamer names, then press Next.</p>
+   <div class="row"><button class="pri" data-act="next">Start Phase 1 &rarr;</button></div>`}
+ else{h=`<h2>${PL[it.phase]} &middot; ${it.title}</h2><div class="q">${it.q}</div>`;
+  if(it.opts)h+='<div class="opts">'+it.opts.map((o,i)=>`<div class="${i===it.corr?(it.phase==='impostor'?'imp':'c'):''}">${'ABCD'[i]}) ${o}</div>`).join('')+'</div>';
+  if(it.parts)h+=it.parts.map(p=>`<div class="part"><b>${p.tag} (${p.dmg})</b> ${p.q}<div class="ans"><b>${p.ans}</b>. ${p.why}</div></div>`).join('');
+  else h+=`<div class="ans"><b>${it.ans}</b><br>${it.why}</div>`;
+  if(it.notes)h+=`<div class="notes">${it.notes}</div>`;
+  h+=`<div class="row"><button data-act="prev">&larr; Back</button><button class="${S.revealed?'on':''}" data-act="reveal">${S.revealed?'Answer showing (hide)':'Reveal answer on screen'}</button>
+   <button class="${S.timerEnd?'on':''}" data-act="timer">${S.timerEnd?'Stop timer':'Start '+(it.timer>=60?it.timer/60+' min':it.timer+' s')+' timer'}</button>
+   <button class="pri" data-act="next">Next &rarr;</button></div>`;
+  h+='<table class="aw"><tr><th>Team</th>'+it.awards.map(a=>`<th>${a.label} (${a.dmg})</th>`).join('')+'</tr>'+S.teams.map((t,ti)=>`<tr><td>${esc(t)}</td>`+it.awards.map(a=>`<td><button class="${S.aw[it.id+'|'+ti+'|'+a.k]?'on':''}" data-aw="${it.id}|${ti}|${a.k}">${S.aw[it.id+'|'+ti+'|'+a.k]?'&#10003; ':''}${a.dmg}</button></td>`).join('')+'</tr>').join('')+'</table>';
+  if(it.heal)h+=`<div class="row"><button class="${S.heal[it.id]?'healon':''}" data-act="heal">${S.heal[it.id]?'Boss healed +'+it.heal+' (undo)':'Nobody within 25%: boss heals +'+it.heal}</button></div>`;
+  if(it.phase==='final')h+=`<div class="row"><button class="${S.blow?'healon':''}" data-act="blow">${S.blow?'Final blow dealt (undo)':'Final blow: defeat the boss now'}</button></div>`;
+  h+='<p class="small">Click a button again to undo it.</p>'}
+ $('cur').innerHTML=h}
+document.addEventListener('click',e=>{const b=e.target.closest('button,li');if(!b)return;
+ if(b.dataset.i!==undefined)return go(+b.dataset.i);
+ if(b.dataset.aw){const [id,ti,k]=b.dataset.aw.split('|');return award(id,+ti,k)}
+ const a=b.dataset.act;if(a==='next')go(S.idx+1);if(a==='prev')go(S.idx-1);if(a==='reveal'){S.revealed=!S.revealed;push()}if(a==='timer')toggleTimer();
+ if(a==='heal'){const it=ITEMS[S.idx];S.heal[it.id]=!S.heal[it.id];push()}if(a==='blow'){S.blow=!S.blow;push()}});
+$('openscreen').onclick=()=>{window.open(SCREEN,'frostbyte_screen','width=1280,height=760');setTimeout(push,800)};
+$('soundbtn').onclick=()=>{S.sound=!S.sound;push()};
+$('reset').onclick=()=>{if(confirm('Reset the whole game? All damage is cleared.')){const t=S.teams;S=fresh();S.teams=t;push()}};
+$('nteams').onchange=e=>{const n=+e.target.value;while(S.teams.length<n)S.teams.push('Team '+(S.teams.length+1));S.teams.length=n;push()};
+$('hpper').onchange=e=>{S.hpPer=Math.max(50,+e.target.value||350);push()};
+$('teamin').addEventListener('input',e=>{const i=e.target.dataset.t;if(i!==undefined){S.teams[+i]=e.target.value.slice(0,24)||('Team '+(+i+1));push()}});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+ if(e.key==='ArrowRight')go(S.idx+1);if(e.key==='ArrowLeft')go(S.idx-1);if(e.key==='r'||e.key==='R'){S.revealed=!S.revealed;push()}if(e.key==='t'||e.key==='T')toggleTimer()});
+push();
+</script></body></html>

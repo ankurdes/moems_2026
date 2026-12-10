@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boss Battle</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#eaf6ff;background:radial-gradient(ellipse at 30% 20%,#1b3a6b 0%,#0b1630 55%,#060b1a 100%)}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+#app{position:relative;z-index:1;height:100vh;display:grid;grid-template-rows:auto 1fr auto;gap:1.2vh;padding:1.6vh 2vw}
+#top .name{display:flex;justify-content:space-between;align-items:baseline}
+#top h1{margin:0;font-size:3.1vw;letter-spacing:.12em;font-weight:900;color:#bff3ff;text-shadow:0 0 18px #3dd6ff,2px 0 0 rgba(255,60,120,.6),-2px 0 0 rgba(60,200,255,.6)}
+#top .sub{font-size:1.2vw;opacity:.75;letter-spacing:.1em}
+#shield{font-size:1.25vw;font-weight:800;color:#9ad8ff;display:none}
+.hpwrap{position:relative;height:4.4vh;margin-top:.8vh;border:3px solid #9fe6ff;border-radius:12px;background:#1a0b14;overflow:hidden;box-shadow:0 0 16px rgba(80,200,255,.45)}
+.hplag{position:absolute;inset:0 auto 0 0;background:#fff;transition:width 1.2s ease .35s}
+.hpfill{position:absolute;inset:0 auto 0 0;background:linear-gradient(180deg,#ff8aa3,#ff2e63 55%,#b3123e);transition:width .25s ease}
+.hptxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.6vw;text-shadow:0 2px 4px #000}
+#main{display:grid;grid-template-columns:34% 1fr;gap:2vw;min-height:0}
+#bossbox{position:relative;display:flex;align-items:center;justify-content:center}
+#boss{width:100%;max-height:62vh;filter:drop-shadow(0 0 22px rgba(90,210,255,.55))}
+#boss.hit{animation:shake .45s}
+#boss.hit .body{filter:brightness(3)}
+#boss.dead{animation:shatter 1.6s forwards}
+#boss .crack{opacity:0;transition:opacity .6s}
+#boss.cr1 .c1,#boss.cr2 .c1,#boss.cr2 .c2{opacity:1}
+#boss .eye{animation:glow 1.6s infinite alternate}
+@keyframes glow{from{opacity:.7}to{opacity:1}}
+@keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-14px,6px) rotate(-3deg)}40%{transform:translate(12px,-6px) rotate(3deg)}60%{transform:translate(-8px,4px)}80%{transform:translate(6px,-2px)}}
+@keyframes shatter{0%{transform:scale(1);opacity:1}30%{transform:scale(1.08) rotate(4deg)}100%{transform:scale(.2) rotate(-40deg) translateY(30vh);opacity:0}}
+.dmgnum{position:absolute;font-weight:900;font-size:4.5vw;color:#ffd166;text-shadow:0 0 12px #ff2e63,0 3px 0 #000;animation:rise 1.3s forwards;pointer-events:none}
+.dmgnum.heal{color:#7cff9b;text-shadow:0 0 12px #13a34a,0 3px 0 #000}
+@keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}15%{transform:translateY(-2vh) scale(1.2);opacity:1}100%{transform:translateY(-16vh) scale(1);opacity:0}}
+#card{position:relative;background:rgba(10,24,52,.82);border:2px solid rgba(140,220,255,.45);border-radius:22px;padding:2.4vh 2vw;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.chip{display:inline-block;align-self:flex-start;background:#ff2e63;color:#fff;font-weight:900;letter-spacing:.08em;font-size:1.05vw;padding:.4vh .9vw;border-radius:999px;text-transform:uppercase}
+.chip.shorts{background:#a855f7}.chip.speed{background:#f59e0b}.chip.impostor{background:#ef4444}.chip.rage{background:#dc2626}.chip.final{background:linear-gradient(90deg,#ff2e63,#a855f7)}.chip.lobby{background:#0ea5e9}
+#card h2{margin:1.2vh 0 1vh;font-size:2.3vw;color:#bff3ff}
+#q{font-size:1.9vw;line-height:1.38}
+#q .small{font-size:1.25vw;opacity:.8}
+#opts{margin-top:1.6vh;display:grid;gap:1.1vh}
+.opt{display:flex;gap:1vw;align-items:center;font-size:1.7vw;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.14);border-radius:14px;padding:1vh 1vw;transition:all .3s}
+.opt .L{flex:none;width:2.6vw;height:2.6vw;border-radius:50%;background:#1e3a8a;display:flex;align-items:center;justify-content:center;font-weight:900}
+.opt.good{border-color:#7cff9b;background:rgba(40,190,90,.25)}
+.opt.bad{border-color:#ff4d6d;background:rgba(255,46,99,.28)}
+.opt.dim{opacity:.4}
+#parts{margin-top:1.2vh;display:grid;grid-template-columns:1fr 1fr;gap:1.2vh 1.2vw}
+.part{background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.16);border-radius:14px;padding:1.2vh 1vw;font-size:1.45vw;line-height:1.35}
+.part.boss{grid-column:1/-1;border-color:#ff2e63;font-size:1.75vw}
+.part .tag{font-weight:900;font-size:1vw;letter-spacing:.1em;color:#ffd166}
+.part .pa{margin-top:.8vh;color:#7cff9b;font-weight:800}
+#ans{margin-top:auto;display:none;background:rgba(40,190,90,.18);border:2px solid #7cff9b;border-radius:14px;padding:1.2vh 1.2vw;font-size:1.5vw;line-height:1.4}
+#ans b{color:#7cff9b;font-size:1.7vw}
+#timer{position:absolute;top:2vh;right:1.6vw;width:6.4vw;height:6.4vw;display:none}
+#timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+#timer .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.7vw}
+#timer.low .t{color:#ff4d6d;animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.15)}}
+#teams{display:flex;gap:1vw;justify-content:center;flex-wrap:wrap}
+.team{background:rgba(10,24,52,.85);border:2px solid rgba(140,220,255,.4);border-radius:14px;padding:.8vh 1.2vw;min-width:11vw;text-align:center}
+.team .tn{font-weight:800;font-size:1.3vw}
+.team .td{font-size:1.1vw;color:#ffd166;font-weight:800}
+.team.pop{animation:pop .6s}
+@keyframes pop{50%{transform:scale(1.15);border-color:#ffd166}}
+#lobbyteams{display:grid;grid-template-columns:1fr 1fr;gap:1.2vh 1.2vw;margin-top:2vh}
+#lobbyteams div{font-size:1.9vw;font-weight:800;background:rgba(255,255,255,.07);border-radius:12px;padding:1.2vh 1vw;text-align:center}
+#banner{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
+#banner div{font-size:6vw;font-weight:900;letter-spacing:.06em;color:#fff;text-align:center;text-shadow:0 0 30px #ff2e63,0 0 60px #3dd6ff;animation:slam .5s ease-out}
+@keyframes slam{from{transform:scale(2.4);opacity:0}to{transform:scale(1);opacity:1}}
+#victory{position:fixed;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#1e3a8a 0%,#060b1a 75%)}
+#victory h1{font-size:6vw;margin:0;color:#ffd166;text-shadow:0 0 30px #ff9f1c}
+#victory .gg{font-size:2.4vw;margin:.5vh 0 3vh;color:#bff3ff}
+#board{display:flex;flex-direction:column;gap:1vh;min-width:44vw}
+#board div{display:flex;justify-content:space-between;font-size:2.3vw;font-weight:800;background:rgba(255,255,255,.08);border-radius:12px;padding:1vh 1.6vw}
+#board div:first-child{background:linear-gradient(90deg,#b45309,#f59e0b);color:#fff}
+#victory .hh{margin-top:3vh;font-size:2.4vw}
+#confetti{position:fixed;inset:0;z-index:7;pointer-events:none}
+#wait{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;font-size:2vw;opacity:.8}
+#sound{position:fixed;right:1vw;bottom:1vh;z-index:9;font-size:1vw;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:.6vh 1vw;cursor:pointer;display:none}
+</style></head><body>
+<canvas id="snow"></canvas>
+<div id="wait">Waiting for the coach panel&hellip;</div>
+<div id="app" style="visibility:hidden">
+  <div id="top">
+    <div class="name"><div><h1>FROSTBYTE</h1><div class="sub">THE GLITCH KING OF WINTER</div></div><div id="shield">&#128737;&#65039; SHIELD UP: can&rsquo;t fall until the Final Boss</div></div>
+    <div class="hpwrap"><div class="hplag" id="hplag"></div><div class="hpfill" id="hpfill"></div><div class="hptxt" id="hptxt"></div></div>
+  </div>
+  <div id="main">
+    <div id="bossbox">
+      <svg id="boss" viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="ice" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0fbff"/><stop offset=".5" stop-color="#7dd3fc"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+        <radialGradient id="eyeg"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ff4d6d"/><stop offset="1" stop-color="#ff004c" stop-opacity="0"/></radialGradient></defs>
+        <g class="body">
+          <polygon points="150,8 172,58 196,20 204,74 236,40 228,98 120,98 72,40 104,74 106,22 130,58" fill="#bfefff" stroke="#e0fbff" stroke-width="3"/>
+          <polygon points="70,110 230,110 262,190 236,300 64,300 38,190" fill="url(#ice)" stroke="#e0fbff" stroke-width="4"/>
+          <polygon points="38,190 8,150 2,236 52,258" fill="#93c5fd" stroke="#e0fbff" stroke-width="3"/>
+          <polygon points="262,190 292,150 298,236 248,258" fill="#93c5fd" stroke="#e0fbff" stroke-width="3"/>
+          <polygon points="100,300 128,300 120,336 92,336" fill="#60a5fa"/><polygon points="172,300 200,300 208,336 180,336" fill="#60a5fa"/>
+          <circle class="eye" cx="115" cy="165" r="26" fill="url(#eyeg)"/><circle class="eye" cx="185" cy="165" r="26" fill="url(#eyeg)"/>
+          <polygon points="88,140 140,156 136,164 86,150" fill="#0b1630"/><polygon points="212,140 160,156 164,164 214,150" fill="#0b1630"/>
+          <polyline points="100,232 120,220 140,236 160,220 180,236 200,220" fill="none" stroke="#0b1630" stroke-width="7" stroke-linejoin="round"/>
+          <polyline class="crack c1" points="150,112 140,150 158,190 146,230" fill="none" stroke="#0b1630" stroke-width="4"/>
+          <polyline class="crack c2" points="70,200 104,212 96,250 128,276" fill="none" stroke="#0b1630" stroke-width="4"/>
+          <polyline class="crack c2" points="232,190 206,226 222,262" fill="none" stroke="#0b1630" stroke-width="4"/>
+        </g>
+      </svg>
+    </div>
+    <div id="card">
+      <span class="chip" id="chip"></span>
+      <div id="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="9"/><circle id="ring" cx="50" cy="50" r="44" fill="none" stroke="#7dd3fc" stroke-width="9" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><div class="t" id="tt"></div></div>
+      <h2 id="title"></h2>
+      <div id="q"></div>
+      <div id="opts"></div>
+      <div id="parts"></div>
+      <div id="lobbyteams"></div>
+      <div id="ans"></div>
+    </div>
+  </div>
+  <div id="teams"></div>
+</div>
+<div id="banner"><div id="bannertxt"></div></div>
+<div id="victory"><h1>FROSTBYTE DEFEATED!</h1><div class="gg">GG, everyone. Damage dealt:</div><div id="board"></div><div class="hh">&#127876; Happy holidays! &#127876;</div></div>
+<canvas id="confetti"></canvas>
+<button id="sound">&#128264; Click once to turn on sound</button>
+<script>
+const KEY='frostbyte_fd23e9d2';
+let V=null, actx=null;
+const $=id=>document.getElementById(id);
+function fmt(n){return n.toLocaleString('en-US')}
+// ---- sound ----
+function sfx(kind){ if(!actx||!V||!V.sound) return; const t=actx.currentTime;
+  const tone=(f,d,type,start,vol)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.setValueAtTime(f,t+start);g.gain.setValueAtTime(vol,t+start);g.gain.exponentialRampToValueAtTime(.001,t+start+d);o.connect(g).connect(actx.destination);o.start(t+start);o.stop(t+start+d)};
+  if(kind==='hit'){tone(140,.25,'square',0,.25);tone(70,.35,'sawtooth',0,.2)}
+  if(kind==='heal'){[440,554,659,880].forEach((f,i)=>tone(f,.25,'sine',i*.08,.18))}
+  if(kind==='reveal'){tone(880,.3,'triangle',0,.2);tone(1320,.4,'triangle',.1,.15)}
+  if(kind==='banner'){tone(98,.6,'sawtooth',0,.25);tone(147,.6,'sawtooth',.05,.18)}
+  if(kind==='buzz'){tone(110,.6,'square',0,.22)}
+  if(kind==='win'){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.3,'triangle',i*.14,.2))}
+}
+$('sound').onclick=()=>{actx=new (window.AudioContext||window.webkitAudioContext)();$('sound').style.display='none';sfx('reveal')};
+// ---- snow ----
+const sc=$('snow'),sx=sc.getContext('2d');let flakes=[];
+function sizeSnow(){sc.width=innerWidth;sc.height=innerHeight;flakes=Array.from({length:110},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:Math.random()*2.4+.6,v:Math.random()*.7+.3}))}
+sizeSnow();addEventListener('resize',sizeSnow);
+(function snow(){sx.clearRect(0,0,sc.width,sc.height);sx.fillStyle='rgba(255,255,255,.75)';flakes.forEach(f=>{f.y+=f.v;f.x+=Math.sin(f.y/40)*.3;if(f.y>sc.height){f.y=-5;f.x=Math.random()*sc.width}sx.beginPath();sx.arc(f.x,f.y,f.r,0,7);sx.fill()});requestAnimationFrame(snow)})();
+// ---- effects ----
+function floatNum(txt,heal){const d=document.createElement('div');d.className='dmgnum'+(heal?' heal':'');d.textContent=txt;d.style.left=(30+Math.random()*30)+'%';d.style.top='30%';$('bossbox').appendChild(d);setTimeout(()=>d.remove(),1400)}
+function hit(n){const b=$('boss');b.classList.remove('hit');void b.getBoundingClientRect();b.classList.add('hit');clearTimeout(hit.t);hit.t=setTimeout(()=>b.classList.remove('hit'),460);floatNum('-'+n);sfx('hit')}
+function banner(txt){$('bannertxt').textContent=txt;$('banner').style.display='flex';sfx('banner');clearTimeout(banner.t);banner.t=setTimeout(()=>$('banner').style.display='none',2300)}
+function confetti(){const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const cols=['#ffd166','#ff2e63','#7cff9b','#7dd3fc','#a855f7','#fff'];
+  const P=Array.from({length:220},()=>({x:Math.random()*c.width,y:-Math.random()*c.height,w:6+Math.random()*8,h:8+Math.random()*10,vy:2+Math.random()*4,vx:Math.random()*2-1,a:Math.random()*6,c:cols[Math.floor(Math.random()*cols.length)]}));
+  let n=0;(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.a+=.1;if(p.y>c.height&&n<500)p.y=-10;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});if(++n<900)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
+// ---- timer ----
+setInterval(()=>{ if(!V||!V.timerEnd){$('timer').style.display='none';return}
+  const left=Math.max(0,Math.ceil((V.timerEnd-Date.now())/1000));$('timer').style.display='block';
+  $('tt').textContent=left>=60?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):left;
+  $('ring').style.strokeDashoffset=276.5*(1-left/V.timerDur);$('timer').classList.toggle('low',left<=10&&left>0);
+  if(left===0&&!V._buzzed){V._buzzed=true;sfx('buzz')} },250);
+// ---- render ----
+function render(old){
+  $('wait').style.display='none';$('app').style.visibility='visible';
+  if(V.sound&&!actx)$('sound').style.display='block';
+  const pct=Math.max(0,V.hp)/V.hpMax*100;$('hpfill').style.width=pct+'%';$('hplag').style.width=pct+'%';
+  $('hptxt').textContent='HP '+fmt(V.hp)+' / '+fmt(V.hpMax);$('shield').style.display=V.shield?'block':'none';
+  const b=$('boss');b.classList.toggle('cr1',pct<66&&pct>=33);b.classList.toggle('cr2',pct<33);
+  $('chip').textContent=V.phaseLabel;$('chip').className='chip '+V.phase;
+  $('title').innerHTML=V.title||'';$('q').innerHTML=V.q||'';
+  $('opts').innerHTML=(V.opts||[]).map((o,i)=>{let c='';if(V.revealed&&V.corr!=null){if(i===V.corr)c=V.phase==='impostor'?'bad':'good';else c=V.phase==='impostor'?'good':'dim'}return `<div class="opt ${c}"><span class="L">${'ABCD'[i]}</span><span>${o}</span></div>`}).join('');
+  $('parts').innerHTML=(V.parts||[]).map(p=>`<div class="part ${p.tag==='BOSS'?'boss':''}"><div class="tag">${p.tag} &middot; ${p.dmg} DAMAGE</div>${p.q}${V.revealed?`<div class="pa">${p.ans}: ${p.why}</div>`:''}</div>`).join('');
+  $('lobbyteams').innerHTML=V.phase==='lobby'?V.teams.map(t=>`<div>${esc(t)}</div>`).join(''):'';
+  $('ans').style.display=(V.revealed&&V.ans)?'block':'none';$('ans').innerHTML=V.revealed&&V.ans?`<b>${V.ans}</b><br>${V.why||''}`:'';
+  $('teams').innerHTML=V.teams.map((t,i)=>`<div class="team" id="tm${i}"><div class="tn">${esc(t)}</div><div class="td">${fmt(V.dmg[i])} dmg</div></div>`).join('');
+  if(old)V.teams.forEach((t,i)=>{if(V.dmg[i]>(old.dmg[i]||0))$('tm'+i).classList.add('pop')});
+  if(V.victory){$('board').innerHTML=V.teams.map((t,i)=>[t,V.dmg[i]]).sort((a,b)=>b[1]-a[1]).map((r,i)=>`<div><span>${i===0?'&#128081; ':''}${esc(r[0])}</span><span>${fmt(r[1])}</span></div>`).join('')}
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function onView(v){ const old=V; if(old&&v.timerEnd===old.timerEnd)v._buzzed=old._buzzed; V=v; render(old);
+  if(!old)return;
+  if(v.hp<old.hp&&!v.victory)hit(old.hp-v.hp); else if(v.hp>old.hp){floatNum('+'+(v.hp-old.hp),true);sfx('heal')}
+  if(v.phase!==old.phase&&!v.victory)banner(v.phaseLabel);
+  if(v.revealed&&!old.revealed)sfx('reveal');
+  if(v.victory&&!old.victory){if(old.hp>0)hit(old.hp);$('boss').classList.add('dead');setTimeout(()=>{$('victory').style.display='flex';confetti();sfx('win')},1500)}
+  if(!v.victory&&old.victory){$('victory').style.display='none';$('boss').classList.remove('dead')}
+}
+try{const s=localStorage.getItem(KEY+'_view');if(s){V=JSON.parse(s);render();if(V.victory){$('victory').style.display='flex';$('boss').classList.add('dead')}}}catch(e){}
+if('BroadcastChannel' in window){new BroadcastChannel(KEY).onmessage=e=>onView(e.data)}
+addEventListener('storage',e=>{if(e.key===KEY+'_view'&&e.newValue&&!('BroadcastChannel' in window))onView(JSON.parse(e.newValue))});
+</script></body></html>
