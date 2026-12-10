@@ -117,20 +117,20 @@
 
 <header>
   <h1>🚀 Session 7 · Wed, Dec 9, 2026</h1>
-  <div class="subtitle">10 challenging problems, in pairs</div>
+  <div class="subtitle">10 challenging problems, in teams of 3</div>
   <a class="back" href="../moems_hub_2027.html">← Back to 2027 hub</a>
 </header>
 
 <div class="container">
 
   <div class="section diag">
-    <h2>📝 10 challenging problems in pairs (30 min)</h2>
-    <p class="lede">Work with your partner. Your pair gets <b>Set A</b> (1, 3, 5, 7, 9) or <b>Set B</b> (2, 4, 6, 8, 10). Finished early? Try the other set. Then each pair explains one of its problems to the group. No calculators.</p>
+    <h2>📝 10 challenging problems in teams of 3 (40 min)</h2>
+    <p class="lede">Work with your team and try to solve all 10. Talk it through, and check each other's answers before you move on. When time is up, each team explains a few problems to the group. No calculators.</p>
 
     <div class="noai">🚫🤖 <b>Please do NOT use AI, a calculator, or a search engine to solve these.</b> This test is for you. A wrong answer helps us find what to teach next, and a copied answer helps no one.</div>
 
     <div class="timer-row">
-      <div id="clock">30:00</div>
+      <div id="clock">40:00</div>
       <button class="big" onclick="startTimer()">▶ Start</button>
       <button onclick="resetTimer()">Reset</button>
     </div>
@@ -194,7 +194,7 @@
 <footer>Built for the Hansen MOEMs prep team · 2027 season</footer>
 
 <script>
-var total = 30 * 60, left = total, timer = null;
+var total = 40 * 60, left = total, timer = null;
 function paint() {
   var m = Math.floor(left / 60), s = left % 60;
   document.getElementById('clock').textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
