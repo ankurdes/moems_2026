@@ -1,0 +1,21 @@
+docs/season/frostbyte_coach_4df16015.html
+  s_def8b648bff6ee::t_c29e5ec656cf22 1-134
+docs/season/frostbyte_fd23e9d2.html
+  s_def8b648bff6ee::t_32a09972f318fa 1-186
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "350625012bff8d619cb1d189f43e6ad20fc512be",
+  "prompts": {},
+  "sessions": {
+    "s_def8b648bff6ee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1764eba-d673-4586-8dda-c7d1943b5a26",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ankur Desai (ankurdes) <ankurdes@cisco.com>"
+    }
+  }
+}
