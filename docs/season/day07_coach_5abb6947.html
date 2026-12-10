@@ -118,76 +118,74 @@
 
 <header>
   <h1>🚀 Session 7 · Wed, Dec 9, 2026</h1>
-  <div class="subtitle">10 harder tournament-style problems, on your own</div>
+  <div class="subtitle">10 challenging problems, in pairs</div>
   
 </header>
 
 <div class="container">
 
   <div class="section diag">
-    <h2>📝 10 problems on your own (35 min)</h2>
-    <p class="lede">Work on these on your own, like the individual test. When time is up, one person explains each problem: how they got it and the fastest way. No calculators.</p>
+    <h2>📝 10 challenging problems in pairs (30 min)</h2>
+    <p class="lede">Work with your partner. Your pair gets <b>Set A</b> (1, 3, 5, 7, 9) or <b>Set B</b> (2, 4, 6, 8, 10). Finished early? Try the other set. Then each pair explains one of its problems to the group. No calculators.</p>
 
     <div class="noai">🚫🤖 <b>Please do NOT use AI, a calculator, or a search engine to solve these.</b> This test is for you. A wrong answer helps us find what to teach next, and a copied answer helps no one.</div>
 
     <div class="timer-row">
-      <div id="clock">35:00</div>
+      <div id="clock">30:00</div>
       <button class="big" onclick="startTimer()">▶ Start</button>
       <button onclick="resetTimer()">Reset</button>
     </div>
 
     <div class="diag-grid">
     <div class="prob">
-      <div class="prob-head"><span class="qnum">1</span><span class="topic">Number theory</span></div>
-      <img class="qimg" src="img/s7_q01.png" alt="Question image" width="242" draggable="false">
+      <div class="prob-head"><span class="qnum">1</span><span class="topic">Factors</span></div>
+      <img class="qimg" src="img/s7_q01.png" alt="Question image" width="225" draggable="false">
       <button onclick="openSol(this)">Show solution</button>
-      <div class="solution"><span class="ans">Answer: 301</span><ol>
-<li>One less than the number is divisible by 2, 3, 4, 5 and 6, so it's a multiple of LCM(2, 3, 4, 5, 6) = 60.</li>
-<li>So the number is one of 61, 121, 181, 241, 301, ...</li>
-<li>Test for 7: 61, 121, 181 and 241 are not multiples of 7. 301 = 7 × 43. ✓</li>
-<li>Answer: <b>301</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Same remainder for every divisor means "one more than a multiple of the LCM". Then just test the short list.</div></div>
+      <div class="solution"><span class="ans">Answer: 60</span><ol>
+<li>If <i>n</i> = p<sup>a</sup> × q<sup>b</sup> × r<sup>c</sup> ..., the number of factors is (a + 1)(b + 1)(c + 1)...</li>
+<li>12 can be 12, 6 × 2, 4 × 3 or 3 × 2 × 2. Use the smallest primes, with the biggest exponent on 2.</li>
+<li>2<sup>11</sup> = 2048. 2<sup>5</sup> × 3 = 96. 2<sup>3</sup> × 3<sup>2</sup> = 72. 2<sup>2</sup> × 3 × 5 = 60.</li>
+<li>The smallest is <b>60</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Number of factors = multiply (each exponent + 1). To make the number small, give the biggest exponents to the smallest primes.</div></div>
     </div>
     <div class="prob">
-      <div class="prob-head"><span class="qnum">2</span><span class="topic">Counting</span></div>
-      <img class="qimg" src="img/s7_q02.png" alt="Question image" width="242" draggable="false">
+      <div class="prob-head"><span class="qnum">2</span><span class="topic">Statistics</span></div>
+      <img class="qimg" src="img/s7_q02.png" alt="Question image" width="245" draggable="false">
       <button onclick="openSol(this)">Show solution</button>
-      <div class="solution"><span class="ans">Answer: 81</span><ol>
-<li>To reach step <i>n</i>, your last move came from step <i>n</i> − 1, <i>n</i> − 2 or <i>n</i> − 3.</li>
-<li>So ways(<i>n</i>) = ways(<i>n</i> − 1) + ways(<i>n</i> − 2) + ways(<i>n</i> − 3).</li>
-<li>Start: ways(1) = 1, ways(2) = 2, ways(3) = 4.</li>
-<li>Then 7, 13, 24, 44, <b>81</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Ask "where did the last move come from?" That gives a rule that builds the answer from smaller cases, and you never have to list the paths.</div></div>
+      <div class="solution"><span class="ans">Answer: 13</span><ol>
+<li>In order: a ≤ b ≤ 12 ≤ d ≤ e, and they add to 5 × 10 = 50.</li>
+<li>14 must appear at least twice, and it can only sit in the last two spots. So d = e = 14.</li>
+<li>Then a + b = 50 − 12 − 28 = 10. If a = b, that number would also appear twice and tie with 14, so a ≠ b.</li>
+<li>Make a as small as possible: a = 1, b = 9. Range = 14 − 1 = <b>13</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Write the numbers in order as blanks, fill in what you're forced to know (the median, the mode, the total), then push the one you want to the extreme.</div></div>
     </div>
     <div class="prob">
-      <div class="prob-head"><span class="qnum">3</span><span class="topic">Number theory</span></div>
-      <img class="qimg" src="img/s7_q03.png" alt="Question image" width="239" draggable="false">
+      <div class="prob-head"><span class="qnum">3</span><span class="topic">Geometry</span></div>
+      <img class="qimg" src="img/s7_q03.png" alt="Question image" width="238" draggable="false">
       <button onclick="openSol(this)">Show solution</button>
-      <div class="solution"><span class="ans">Answer: 505</span><ol>
-<li>Each zero at the end comes from a factor 10 = 2 × 5. There are far more 2s than 5s, so count the 5s.</li>
-<li>Multiples of 5 up to 2026: 405. Multiples of 25: 81 (each gives one extra 5). Multiples of 125: 16. Multiples of 625: 3.</li>
-<li>405 + 81 + 16 + 3 = <b>505</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Keep dividing by 5 (rounding down) and add up: 2026 → 405 → 81 → 16 → 3. Their sum is the number of trailing zeros.</div></div>
+      <div class="solution"><span class="ans">Answer: 6</span><ol>
+<li>The hypotenuse is √(400 + 441) = √841 = 29.</li>
+<li>Area of the triangle = ½ × 20 × 21 = 210.</li>
+<li>Split the triangle into 3 triangles from the circle's center. Each has height r: ½ × r × (20 + 21 + 29) = 210, so 35r = 210.</li>
+<li>r = <b>6</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> For any triangle, area = r × (half the perimeter). For a right triangle there's a shortcut: r = (leg + leg − hypotenuse) ÷ 2 = (20 + 21 − 29) ÷ 2 = 6.</div></div>
     </div>
     <div class="prob">
-      <div class="prob-head"><span class="qnum">4</span><span class="topic">Divisibility</span></div>
-      <img class="qimg" src="img/s7_q04.png" alt="Question image" width="245" draggable="false">
+      <div class="prob-head"><span class="qnum">4</span><span class="topic">Pigeonhole</span></div>
+      <img class="qimg" src="img/s7_q04.png" alt="Question image" width="243" draggable="false">
       <button onclick="openSol(this)">Show solution</button>
-      <div class="solution"><span class="ans">Answer: 2</span><ol>
-<li>72 = 8 × 9, so the number must be divisible by both 8 and 9.</li>
-<li>By 9: the digit sum 2 + 4 + A + 8 + B = 14 + A + B is a multiple of 9, so A + B = 4 or 13.</li>
-<li>By 8: the last three digits A8B must be divisible by 8. So B is even.</li>
-<li>A + B = 4 with B even: 480, 282, 084 → only 480 works (24480).</li>
-<li>A + B = 13 with B even: 984, 786, 588 → only 984 works (24984).</li>
-<li>Answer: <b>2</b> numbers.</li></ol><div class="trick"><b>⚡ Trick:</b> Split the divisor into parts you have rules for: 72 = 8 × 9. Use the digit-sum rule first to cut the list down, then test only the last three digits for 8.</div></div>
+      <div class="solution"><span class="ans">Answer: 14</span><ol>
+<li>Sort the numbers by remainder when divided by 5. There are 6 numbers with each remainder 0, 1, 2, 3, 4.</li>
+<li>A sum is a multiple of 5 when the remainders are 0 + 0, 1 + 4 or 2 + 3.</li>
+<li>The biggest set that avoids this: at most one number with remainder 0, all of remainder 1 (but no 4s), all of remainder 2 (but no 3s). That's 1 + 6 + 6 = 13 numbers.</li>
+<li>So 13 picks can still fail, and 14 always works: <b>14</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> For "guarantee" questions, build the worst case: the biggest group that still fails. The answer is one more than that.</div></div>
     </div>
     <div class="prob">
-      <div class="prob-head"><span class="qnum">5</span><span class="topic">Products</span></div>
-      <img class="qimg" src="img/s7_q05.png" alt="Question image" width="240" draggable="false">
+      <div class="prob-head"><span class="qnum">5</span><span class="topic">Calendar</span></div>
+      <img class="qimg" src="img/s7_q05.png" alt="Question image" width="206" draggable="false">
       <button onclick="openSol(this)">Show solution</button>
-      <div class="solution"><span class="ans">Answer: 11/20</span><ol>
-<li>Each factor is 1 − 1/<i>n</i>² = (<i>n</i> − 1)(<i>n</i> + 1) / (<i>n</i> × <i>n</i>), for <i>n</i> = 2 to 10.</li>
-<li>Split it as ((<i>n</i> − 1)/<i>n</i>) × ((<i>n</i> + 1)/<i>n</i>).</li>
-<li>The first parts: 1/2 × 2/3 × ... × 9/10 = 1/10.</li>
-<li>The second parts: 3/2 × 4/3 × ... × 11/10 = 11/2.</li>
-<li>1/10 × 11/2 = <b>11/20</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Difference of squares turns each factor into two fractions, and then almost everything cancels (telescoping).</div></div>
+      <div class="solution"><span class="ans">Answer: Wednesday</span><ol>
+<li>Each normal year moves the day of the week forward by 1 (365 = 52 weeks + 1 day). A leap year moves it by 2.</li>
+<li>Leap days between: 2028, 2032, ..., 2124 is 25 years, but 2100 is <b>not</b> a leap year. So 24 leap days.</li>
+<li>Total shift: 100 + 24 = 124 days. 124 = 17 × 7 + 5, so 5 days forward.</li>
+<li>Friday + 5 days = <b>Wednesday</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Only the remainder mod 7 matters. Count years plus leap days, and watch the century trap: 2100 is divisible by 4 but not a leap year (century years need to be divisible by 400).</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">6</span><span class="topic">Algebra</span></div>
@@ -264,7 +262,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') clos
 function showAll() {
   document.querySelectorAll('.solution').forEach(function (s) { s.classList.add('show'); });
 }
-var total = 35 * 60, left = total, timer = null;
+var total = 30 * 60, left = total, timer = null;
 function paint() {
   var m = Math.floor(left / 60), s = left % 60;
   document.getElementById('clock').textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;

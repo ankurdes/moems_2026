@@ -117,48 +117,48 @@
 
 <header>
   <h1>🚀 Session 7 · Wed, Dec 9, 2026</h1>
-  <div class="subtitle">10 harder tournament-style problems, on your own</div>
+  <div class="subtitle">10 challenging problems, in pairs</div>
   <a class="back" href="../moems_hub_2027.html">← Back to 2027 hub</a>
 </header>
 
 <div class="container">
 
   <div class="section diag">
-    <h2>📝 10 problems on your own (35 min)</h2>
-    <p class="lede">Work on these on your own, like the individual test. When time is up, one person explains each problem: how they got it and the fastest way. No calculators.</p>
+    <h2>📝 10 challenging problems in pairs (30 min)</h2>
+    <p class="lede">Work with your partner. Your pair gets <b>Set A</b> (1, 3, 5, 7, 9) or <b>Set B</b> (2, 4, 6, 8, 10). Finished early? Try the other set. Then each pair explains one of its problems to the group. No calculators.</p>
 
     <div class="noai">🚫🤖 <b>Please do NOT use AI, a calculator, or a search engine to solve these.</b> This test is for you. A wrong answer helps us find what to teach next, and a copied answer helps no one.</div>
 
     <div class="timer-row">
-      <div id="clock">35:00</div>
+      <div id="clock">30:00</div>
       <button class="big" onclick="startTimer()">▶ Start</button>
       <button onclick="resetTimer()">Reset</button>
     </div>
 
     <div class="diag-grid">
     <div class="prob">
-      <div class="prob-head"><span class="qnum">1</span><span class="topic">Number theory</span></div>
-      <img class="qimg" src="img/s7_q01.png" alt="Question image" width="242" draggable="false">
+      <div class="prob-head"><span class="qnum">1</span><span class="topic">Factors</span></div>
+      <img class="qimg" src="img/s7_q01.png" alt="Question image" width="225" draggable="false">
       <button disabled>🔒 Answer locked</button>
     </div>
     <div class="prob">
-      <div class="prob-head"><span class="qnum">2</span><span class="topic">Counting</span></div>
-      <img class="qimg" src="img/s7_q02.png" alt="Question image" width="242" draggable="false">
+      <div class="prob-head"><span class="qnum">2</span><span class="topic">Statistics</span></div>
+      <img class="qimg" src="img/s7_q02.png" alt="Question image" width="245" draggable="false">
       <button disabled>🔒 Answer locked</button>
     </div>
     <div class="prob">
-      <div class="prob-head"><span class="qnum">3</span><span class="topic">Number theory</span></div>
-      <img class="qimg" src="img/s7_q03.png" alt="Question image" width="239" draggable="false">
+      <div class="prob-head"><span class="qnum">3</span><span class="topic">Geometry</span></div>
+      <img class="qimg" src="img/s7_q03.png" alt="Question image" width="238" draggable="false">
       <button disabled>🔒 Answer locked</button>
     </div>
     <div class="prob">
-      <div class="prob-head"><span class="qnum">4</span><span class="topic">Divisibility</span></div>
-      <img class="qimg" src="img/s7_q04.png" alt="Question image" width="245" draggable="false">
+      <div class="prob-head"><span class="qnum">4</span><span class="topic">Pigeonhole</span></div>
+      <img class="qimg" src="img/s7_q04.png" alt="Question image" width="243" draggable="false">
       <button disabled>🔒 Answer locked</button>
     </div>
     <div class="prob">
-      <div class="prob-head"><span class="qnum">5</span><span class="topic">Products</span></div>
-      <img class="qimg" src="img/s7_q05.png" alt="Question image" width="240" draggable="false">
+      <div class="prob-head"><span class="qnum">5</span><span class="topic">Calendar</span></div>
+      <img class="qimg" src="img/s7_q05.png" alt="Question image" width="206" draggable="false">
       <button disabled>🔒 Answer locked</button>
     </div>
     <div class="prob">
@@ -194,7 +194,7 @@
 <footer>Built for the Hansen MOEMs prep team · 2027 season</footer>
 
 <script>
-var total = 35 * 60, left = total, timer = null;
+var total = 30 * 60, left = total, timer = null;
 function paint() {
   var m = Math.floor(left / 60), s = left % 60;
   document.getElementById('clock').textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
