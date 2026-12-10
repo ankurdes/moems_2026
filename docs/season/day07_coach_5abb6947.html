@@ -118,15 +118,15 @@
 
 <header>
   <h1>🚀 Session 7 · Wed, Dec 9, 2026</h1>
-  <div class="subtitle">Brain teaser, then 10 challenging problems in teams of 3</div>
+  <div class="subtitle">Two brain teasers, then 10 challenging problems in teams of 3</div>
   
 </header>
 
 <div class="container">
 
   <div class="section warm">
-    <h2>🧩 Brain teaser (10 min)</h2>
-    <p class="lede">Make a guess first, then work it out. Most people's guess is way off.</p>
+    <h2>🧩 Brain teasers (15 min)</h2>
+    <p class="lede">Make a guess first, then work it out. Most people's guesses are way off.</p>
 
     <div class="prob">
       <div class="prob-head"><span class="qnum">1</span><span class="topic">The rope around the Earth</span></div>
@@ -138,6 +138,16 @@
 <li><b>Go backwards.</b> We added 10 m of rope. The radius grew by 10 ÷ 6.28 ≈ <b>1.6 m</b>.</li>
 <li>The radius is the distance from the Earth's center to the rope. It grew by 1.6 m, so the rope is 1.6 m off the ground all the way around. A cat walks under easily.</li>
 <li><b>Why it feels wrong:</b> your brain compares 10 m to 40,000 km. But the height only depends on the extra 10 m, never on the 40,000 km.</li></ol><div class="trick"><b>⚡ Trick:</b> Picture a square table instead. Wrap a rope tightly around it, then move the rope 1 m out from every side. The four straight sides stay the same length. The only extra rope is at the 4 corners: four quarter circles of radius 1 m, which make one full circle, 6.28 m. That's the same whether the table is 1 m wide or 1,000 km wide.</div></div>
+    </div>
+    <div class="prob">
+      <div class="prob-head"><span class="qnum">2</span><span class="topic">The rolling coin</span></div>
+      <img class="qimg" src="img/s7_q02.png" alt="Question image" width="985" draggable="false">
+      <button onclick="toggle(this)">Show answer</button>
+      <div class="solution"><span class="ans">Answer: 2</span><ol>
+<li>Most people say 1, because both coins have the same circumference. Try it with two real quarters and watch the face on the rolling one. Halfway around, it's already right side up again.</li>
+<li>Watch the <b>center</b> of the rolling coin. It stays one full coin width (2 radii) from the center of the still coin.</li>
+<li>So the center travels around a circle of radius 2r. That path is 2π × 2r = 4πr long.</li>
+<li>Each full turn moves the center forward one circumference, 2πr. 4πr ÷ 2πr = <b>2</b> turns.</li></ol><div class="trick"><b>⚡ Trick:</b> Rolling around the <b>outside</b> of a circle adds one extra turn. Turns = (big circumference ÷ small circumference) + 1. Around a coin 3 times as big, it turns 4 times.</div></div>
     </div>
   </div>
 
@@ -156,7 +166,7 @@
     <div class="diag-grid">
     <div class="prob">
       <div class="prob-head"><span class="qnum">1</span><span class="topic">Factors</span></div>
-      <img class="qimg" src="img/s7_q02.png" alt="Question image" width="225" draggable="false">
+      <img class="qimg" src="img/s7_q03.png" alt="Question image" width="225" draggable="false">
       <button onclick="openSol(this)">Show solution</button>
       <div class="solution"><span class="ans">Answer: 60</span><ol>
 <li>If <i>n</i> = p<sup>a</sup> × q<sup>b</sup> × r<sup>c</sup> ..., the number of factors is (a + 1)(b + 1)(c + 1)...</li>
@@ -166,7 +176,7 @@
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">2</span><span class="topic">Statistics</span></div>
-      <img class="qimg" src="img/s7_q03.png" alt="Question image" width="245" draggable="false">
+      <img class="qimg" src="img/s7_q04.png" alt="Question image" width="245" draggable="false">
       <button onclick="openSol(this)">Show solution</button>
       <div class="solution"><span class="ans">Answer: 13</span><ol>
 <li>In order: a ≤ b ≤ 12 ≤ d ≤ e, and they add to 5 × 10 = 50.</li>
@@ -176,7 +186,7 @@
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">3</span><span class="topic">Geometry</span></div>
-      <img class="qimg" src="img/s7_q04.png" alt="Question image" width="238" draggable="false">
+      <img class="qimg" src="img/s7_q05.png" alt="Question image" width="238" draggable="false">
       <button onclick="openSol(this)">Show solution</button>
       <div class="solution"><span class="ans">Answer: 6</span><ol>
 <li>The hypotenuse is √(400 + 441) = √841 = 29.</li>
@@ -186,7 +196,7 @@
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">4</span><span class="topic">Pigeonhole</span></div>
-      <img class="qimg" src="img/s7_q05.png" alt="Question image" width="243" draggable="false">
+      <img class="qimg" src="img/s7_q06.png" alt="Question image" width="243" draggable="false">
       <button onclick="openSol(this)">Show solution</button>
       <div class="solution"><span class="ans">Answer: 14</span><ol>
 <li>Sort the numbers by remainder when divided by 5. There are 6 numbers with each remainder 0, 1, 2, 3, 4.</li>
@@ -196,7 +206,7 @@
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">5</span><span class="topic">Calendar</span></div>
-      <img class="qimg" src="img/s7_q06.png" alt="Question image" width="206" draggable="false">
+      <img class="qimg" src="img/s7_q07.png" alt="Question image" width="206" draggable="false">
       <button onclick="openSol(this)">Show solution</button>
       <div class="solution"><span class="ans">Answer: Wednesday</span><ol>
 <li>Each normal year moves the day of the week forward by 1 (365 = 52 weeks + 1 day). A leap year moves it by 2.</li>
@@ -206,7 +216,7 @@
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">6</span><span class="topic">Algebra</span></div>
-      <img class="qimg" src="img/s7_q07.png" alt="Question image" width="229" draggable="false">
+      <img class="qimg" src="img/s7_q08.png" alt="Question image" width="229" draggable="false">
       <button onclick="openSol(this)">Show solution</button>
       <div class="solution"><span class="ans">Answer: 110</span><ol>
 <li>Cube both sides: (<i>x</i> + 1/<i>x</i>)³ = <i>x</i>³ + 3<i>x</i> + 3/<i>x</i> + 1/<i>x</i>³.</li>
@@ -215,7 +225,7 @@
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">7</span><span class="topic">Geometry</span></div>
-      <img class="qimg" src="img/s7_q08.png" alt="Question image" width="245" draggable="false">
+      <img class="qimg" src="img/s7_q09.png" alt="Question image" width="245" draggable="false">
       <button onclick="openSol(this)">Show solution</button>
       <div class="solution"><span class="ans">Answer: 16</span><ol>
 <li>Turn the second square until its sides line up with the first square's sides. Then the overlap is one quarter of the first square: 4 × 4 = 16.</li>
@@ -224,7 +234,7 @@
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">8</span><span class="topic">Geometry</span></div>
-      <img class="qimg" src="img/s7_q09.png" alt="Question image" width="239" draggable="false">
+      <img class="qimg" src="img/s7_q10.png" alt="Question image" width="239" draggable="false">
       <button onclick="openSol(this)">Show solution</button>
       <div class="solution"><span class="ans">Answer: 180</span><ol>
 <li>Look at the triangle with tip A. Its two other angles are outside angles of two other small triangles.</li>
@@ -234,7 +244,7 @@
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">9</span><span class="topic">Counting (hard)</span></div>
-      <img class="qimg" src="img/s7_q10.png" alt="Question image" width="247" draggable="false">
+      <img class="qimg" src="img/s7_q11.png" alt="Question image" width="247" draggable="false">
       <button onclick="openSol(this)">Show solution</button>
       <div class="solution"><span class="ans">Answer: 44</span><ol>
 <li>Call the number of ways for <i>n</i> people D(<i>n</i>). D(1) = 0, D(2) = 1, D(3) = 2.</li>
@@ -243,7 +253,7 @@
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">10</span><span class="topic">Counting (hard)</span></div>
-      <img class="qimg" src="img/s7_q11.png" alt="Question image" width="247" draggable="false">
+      <img class="qimg" src="img/s7_q12.png" alt="Question image" width="247" draggable="false">
       <button onclick="openSol(this)">Show solution</button>
       <div class="solution"><span class="ans">Answer: 28189</span><ol>
 <li>First 0 to 999, written with 3 digits (like 007). Each of the 3 places uses every digit 0 to 9 exactly 100 times, so the sum is 3 × 100 × 45 = 13,500.</li>
