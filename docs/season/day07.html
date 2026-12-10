@@ -130,12 +130,23 @@
     <div class="prob">
       <div class="prob-head"><span class="qnum">1</span><span class="topic">The rope around the Earth</span></div>
       <img class="qimg" src="img/s7_q01.png?v=da5eb0a4" alt="Question image" width="1001" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="toggle(this)">Show answer</button>
+      <div class="solution"><span class="ans">Answer: about 1.6 meters, so yes</span><ol>
+<li><b>One fact:</b> circumference = 2π × radius, about 6.28 × radius.</li>
+<li>So when the radius grows by 1 m, the circumference grows by 6.28 m, for <b>any</b> circle. Radius 1 m → 2 m: circumference 6.28 → 12.56, up 6.28. The Earth's radius 6,400,000 m → 6,400,001 m: circumference also up 6.28 m.</li>
+<li><b>Go backwards.</b> We added 10 m of rope. The radius grew by 10 ÷ 6.28 ≈ <b>1.6 m</b>.</li>
+<li>The radius is the distance from the Earth's center to the rope. It grew by 1.6 m, so the rope is 1.6 m off the ground all the way around. A cat walks under easily.</li>
+<li><b>Why it feels wrong:</b> your brain compares 10 m to 40,000 km. But the height only depends on the extra 10 m, never on the 40,000 km.</li></ol><div class="trick"><b>⚡ Trick:</b> Picture a square table instead. Wrap a rope tightly around it, then move the rope 1 m out from every side. The four straight sides stay the same length. The only extra rope is at the 4 corners: four quarter circles of radius 1 m, which make one full circle, 6.28 m. That's the same whether the table is 1 m wide or 1,000 km wide.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">2</span><span class="topic">The rolling coin</span></div>
       <img class="qimg" src="img/s7_q02.png?v=49fe3cbc" alt="Question image" width="985" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="toggle(this)">Show answer</button>
+      <div class="solution"><span class="ans">Answer: 2</span><ol>
+<li>Most people say 1, because both coins have the same circumference. Try it with two real quarters and watch the face on the rolling one. Halfway around, it's already right side up again.</li>
+<li>Watch the <b>center</b> of the rolling coin. It stays one full coin width (2 radii) from the center of the still coin.</li>
+<li>So the center travels around a circle of radius 2r. That path is 2π × 2r = 4πr long.</li>
+<li>Each full turn moves the center forward one circumference, 2πr. 4πr ÷ 2πr = <b>2</b> turns.</li></ol><div class="trick"><b>⚡ Trick:</b> Rolling around the <b>outside</b> of a circle adds one extra turn. Turns = (big circumference ÷ small circumference) + 1. Around a coin 3 times as big, it turns 4 times.</div></div>
     </div>
   </div>
 
@@ -155,61 +166,128 @@
     <div class="prob">
       <div class="prob-head"><span class="qnum">1</span><span class="topic">Factors</span></div>
       <img class="qimg" src="img/s7_q03.png?v=02880646" alt="Question image" width="225" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 60</span><ol>
+<li>If <i>n</i> = p<sup>a</sup> × q<sup>b</sup> × r<sup>c</sup> ..., the number of factors is (a + 1)(b + 1)(c + 1)...</li>
+<li>12 can be 12, 6 × 2, 4 × 3 or 3 × 2 × 2. Use the smallest primes, with the biggest exponent on 2.</li>
+<li>2<sup>11</sup> = 2048. 2<sup>5</sup> × 3 = 96. 2<sup>3</sup> × 3<sup>2</sup> = 72. 2<sup>2</sup> × 3 × 5 = 60.</li>
+<li>The smallest is <b>60</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Number of factors = multiply (each exponent + 1). To make the number small, give the biggest exponents to the smallest primes.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">2</span><span class="topic">Statistics</span></div>
       <img class="qimg" src="img/s7_q04.png?v=4013cb34" alt="Question image" width="245" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 13</span><ol>
+<li>In order: a ≤ b ≤ 12 ≤ d ≤ e, and they add to 5 × 10 = 50.</li>
+<li>14 must appear at least twice, and it can only sit in the last two spots. So d = e = 14.</li>
+<li>Then a + b = 50 − 12 − 28 = 10. If a = b, that number would also appear twice and tie with 14, so a ≠ b.</li>
+<li>Make a as small as possible: a = 1, b = 9. Range = 14 − 1 = <b>13</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Write the numbers in order as blanks, fill in what you're forced to know (the median, the mode, the total), then push the one you want to the extreme.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">3</span><span class="topic">Geometry</span></div>
       <img class="qimg" src="img/s7_q05.png?v=eaef5a92" alt="Question image" width="238" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 6</span><ol>
+<li>The hypotenuse is √(400 + 441) = √841 = 29.</li>
+<li>Area of the triangle = ½ × 20 × 21 = 210.</li>
+<li>Split the triangle into 3 triangles from the circle's center. Each has height r: ½ × r × (20 + 21 + 29) = 210, so 35r = 210.</li>
+<li>r = <b>6</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> For any triangle, area = r × (half the perimeter). For a right triangle there's a shortcut: r = (leg + leg − hypotenuse) ÷ 2 = (20 + 21 − 29) ÷ 2 = 6.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">4</span><span class="topic">Pigeonhole</span></div>
       <img class="qimg" src="img/s7_q06.png?v=c3eb1f9f" alt="Question image" width="243" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 14</span><ol>
+<li>Sort the numbers by remainder when divided by 5. There are 6 numbers with each remainder 0, 1, 2, 3, 4.</li>
+<li>A sum is a multiple of 5 when the remainders are 0 + 0, 1 + 4 or 2 + 3.</li>
+<li>The biggest set that avoids this: at most one number with remainder 0, all of remainder 1 (but no 4s), all of remainder 2 (but no 3s). That's 1 + 6 + 6 = 13 numbers.</li>
+<li>So 13 picks can still fail, and 14 always works: <b>14</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> For "guarantee" questions, build the worst case: the biggest group that still fails. The answer is one more than that.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">5</span><span class="topic">Calendar</span></div>
       <img class="qimg" src="img/s7_q07.png?v=7ba08195" alt="Question image" width="206" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: Wednesday</span><ol>
+<li>Each normal year moves the day of the week forward by 1 (365 = 52 weeks + 1 day). A leap year moves it by 2.</li>
+<li>Leap days between: 2028, 2032, ..., 2124 is 25 years, but 2100 is <b>not</b> a leap year. So 24 leap days.</li>
+<li>Total shift: 100 + 24 = 124 days. 124 = 17 × 7 + 5, so 5 days forward.</li>
+<li>Friday + 5 days = <b>Wednesday</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Only the remainder mod 7 matters. Count years plus leap days, and watch the century trap: 2100 is divisible by 4 but not a leap year (century years need to be divisible by 400).</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">6</span><span class="topic">Algebra</span></div>
       <img class="qimg" src="img/s7_q08.png?v=207374f8" alt="Question image" width="229" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 110</span><ol>
+<li>Cube both sides: (<i>x</i> + 1/<i>x</i>)³ = <i>x</i>³ + 3<i>x</i> + 3/<i>x</i> + 1/<i>x</i>³.</li>
+<li>So 125 = (<i>x</i>³ + 1/<i>x</i>³) + 3(<i>x</i> + 1/<i>x</i>) = (<i>x</i>³ + 1/<i>x</i>³) + 15.</li>
+<li><i>x</i>³ + 1/<i>x</i>³ = 125 − 15 = <b>110</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Don't solve for x. Cube the whole expression, and the middle terms turn back into the thing you were given.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">7</span><span class="topic">Geometry</span></div>
       <img class="qimg" src="img/s7_q09.png?v=e92516fe" alt="Question image" width="245" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 16</span><ol>
+<li>Turn the second square until its sides line up with the first square's sides. Then the overlap is one quarter of the first square: 4 × 4 = 16.</li>
+<li>Why turning doesn't change the area: the two sides from the center cut the first square into four equal pieces. As the square turns, the small triangle it gains on one side is exactly the same as the one it loses on the other.</li>
+<li>So the overlap is always <b>16</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> If a problem gives no angle, the answer can't depend on the angle. Turn the shape to the easiest position.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">8</span><span class="topic">Geometry</span></div>
       <img class="qimg" src="img/s7_q10.png?v=4387a064" alt="Question image" width="239" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 180</span><ol>
+<li>Look at the triangle with tip A. Its two other angles are outside angles of two other small triangles.</li>
+<li>An outside angle of a triangle equals the sum of the two far angles, so each of those is the sum of two tip angles.</li>
+<li>Adding up, the five tip angles fill exactly one triangle's worth of angles: <b>180°</b>.</li>
+<li>Check with a regular star: each tip is 36°, and 5 × 36 = 180. ✓</li></ol><div class="trick"><b>⚡ Trick:</b> If the answer doesn't depend on the exact shape, you're allowed to pick an easy shape. Use a regular star: 5 × 36° = 180°.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">9</span><span class="topic">Counting (hard)</span></div>
       <img class="qimg" src="img/s7_q11.png?v=cd13397f" alt="Question image" width="247" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 44</span><ol>
+<li>Call the number of ways for <i>n</i> people D(<i>n</i>). D(1) = 0, D(2) = 1, D(3) = 2.</li>
+<li>Rule: D(<i>n</i>) = (<i>n</i> − 1) × (D(<i>n</i> − 1) + D(<i>n</i> − 2)). Friend 1's letter goes to one of the <i>n</i> − 1 others, say friend K. Either K gets letter 1 back (D(<i>n</i> − 2) ways for the rest) or not (D(<i>n</i> − 1) ways).</li>
+<li>D(4) = 3 × (2 + 1) = 9. D(5) = 4 × (9 + 2) = <b>44</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> These are called derangements: 0, 1, 2, 9, 44, 265. Shortcut: D(n) is the whole number closest to n! ÷ e. For n = 5: 120 ÷ 2.718 ≈ 44.1.</div></div>
     </div>
     <div class="prob">
       <div class="prob-head"><span class="qnum">10</span><span class="topic">Counting (hard)</span></div>
       <img class="qimg" src="img/s7_q12.png?v=db608756" alt="Question image" width="247" draggable="false">
-      <button disabled>🔒 Answer locked</button>
+      <button onclick="openSol(this)">Show solution</button>
+      <div class="solution"><span class="ans">Answer: 28189</span><ol>
+<li>First 0 to 999, written with 3 digits (like 007). Each of the 3 places uses every digit 0 to 9 exactly 100 times, so the sum is 3 × 100 × 45 = 13,500.</li>
+<li>1000 to 1999: the same last three digits again (13,500), plus a leading 1 a thousand times (1,000). Running total: 13,500 + 14,500 = 28,000.</li>
+<li>2000 to 2026: the leading 2 appears 27 times (54). The last three digits run 000 to 026, with digit sum 45 + 55 + 35 = 135.</li>
+<li>Total: 28,000 + 54 + 135 = <b>28,189</b>.</li></ol><div class="trick"><b>⚡ Trick:</b> Pad numbers with leading zeros so every place uses each digit equally often. Then count place by place instead of number by number.</div></div>
     </div>
     </div>
   </div>
 
 </div>
 
+<div id="modal" onclick="if(event.target===this)closeSol()"><div class="box"><button class="close" onclick="closeSol()">Close ✕</button><div id="mbody"></div></div></div>
+
 <footer>Built for the Hansen MOEMs prep team · 2027 season</footer>
 
 <script>
+function toggle(btn) {
+  var sol = btn.nextElementSibling;
+  var shown = sol.classList.toggle('show');
+  if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+  btn.textContent = shown ? 'Hide' : btn.dataset.label;
+}
+function openSol(btn) {
+  var card = btn.closest('.prob');
+  var q = card.querySelector('.qimg').outerHTML;
+  var sol = card.querySelector('.solution').innerHTML;
+  document.getElementById('mbody').innerHTML = '<div class="qt">' + q + '</div><div class="solution show" style="display:block">' + sol + '</div>';
+  document.getElementById('modal').classList.add('show');
+}
+function closeSol() { document.getElementById('modal').classList.remove('show'); }
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSol(); });
+function showAll() {
+  document.querySelectorAll('.solution').forEach(function (s) { s.classList.add('show'); });
+}
 var total = 40 * 60, left = total, timer = null;
 function paint() {
   var m = Math.floor(left / 60), s = left % 60;
