@@ -62,30 +62,35 @@ h2{margin:4px 0 6px;font-size:21px;color:#f5d0fe}
   </div>
   <div id="gamev" class="hidden"><div class="hud"><span id="me"></span><span class="clock" id="clock"></span></div><div class="card" id="gcard"></div><div class="status" id="gstatus"></div></div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
-const PREFIX='moems-escape-fd23e9d2-';const $=id=>document.getElementById(id);
+const TOPIC='moems/escape/fd23e9d2/',BROKERS=["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt"];const $=id=>document.getElementById(id);
 let cid=sessionStorage.getItem('esc_cid')||localStorage.getItem('esc_cid');if(!cid){cid=Math.random().toString(36).slice(2)+Date.now().toString(36)}sessionStorage.setItem('esc_cid',cid);localStorage.setItem('esc_cid',cid);
 $('name').value=localStorage.getItem('esc_name')||'';
 const hashCode=(location.hash.match(/\d{4}/)||[])[0];$('code').value=hashCode||localStorage.getItem('esc_code')||'';
-let peer=null,conn=null,V=null,joined=false,retryT=null,lastKey='',cool=0;
+let cli=null,bi=0,V=null,joined=false,lastKey='',cool=0,gotAt=0,waitT=null,pingT=null,stopped=false;
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function st(t){(joined?$('gstatus'):$('jstatus')).textContent=t}
 $('joinbtn').onclick=()=>{const code=$('code').value.trim(),name=$('name').value.trim().replace(/[<>]/g,'');
  if(!/^\d{4}$/.test(code)){st('Type the 4-digit code from the big screen.');return}if(!name){st('Pick a gamer name.');return}
  localStorage.setItem('esc_code',code);localStorage.setItem('esc_name',name);$('joinbtn').disabled=true;st('Connecting...');start()};
-function start(){if(peer&&!peer.destroyed){if(peer.open)connect();return}
- peer=new Peer();peer.on('open',connect);
- peer.on('error',e=>{if(e.type==='peer-unavailable'){st(joined?'Lost connection. Reconnecting...':'Game not found. Check the code, or wait for the coach to open the game.');$('joinbtn').disabled=false}else st('Connection problem ('+e.type+'). Retrying...');retry()});
- peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}})}
-function retry(){clearTimeout(retryT);retryT=setTimeout(()=>{if(!conn||!conn.open){if(peer&&peer.destroyed)peer=null;start()}},3000)}
-function connect(){if(conn&&conn.open)return;conn=peer.connect(PREFIX+localStorage.getItem('esc_code'),{reliable:true});
- conn.on('open',()=>{conn.send({t:'join',cid,name:localStorage.getItem('esc_name')});st('')});
- conn.on('data',onData);conn.on('close',()=>{st('Disconnected. Reconnecting...');retry()});conn.on('error',()=>retry());setTimeout(()=>{if(!conn.open)retry()},6000)}
+function base(){return TOPIC+localStorage.getItem('esc_code')+'/'}
+function send(o){if(cli&&cli.connected){cli.publish(base()+'up',JSON.stringify(o));return true}return false}
+function start(){if(!window.mqtt){st('Could not load the game. Check your internet and refresh.');$('joinbtn').disabled=false;return}
+ stopped=false;if(cli){try{cli.end(true)}catch(e){}}const b=base(),url=BROKERS[bi%BROKERS.length];
+ cli=mqtt.connect(url,{clientId:'p_'+cid.slice(0,10)+'_'+Math.random().toString(16).slice(2,8),clean:true,reconnectPeriod:2000,connectTimeout:8000,keepalive:30});
+ cli.on('connect',()=>{cli.subscribe(b+'p/'+cid,()=>send({t:'join',cid,name:localStorage.getItem('esc_name')}))});
+ cli.on('message',(t,m)=>{try{onData(JSON.parse(m.toString()))}catch(e){}});
+ cli.on('offline',()=>{if(!stopped)st(joined?'Connection lost. Reconnecting...':'Connecting...')});
+ clearTimeout(waitT);waitT=setTimeout(check,8000);
+ clearInterval(pingT);pingT=setInterval(()=>send({t:'ping',cid}),8000)}
+function check(){if(stopped)return;if(Date.now()-gotAt<20000){waitT=setTimeout(check,8000);return}
+ if(!joined){st(cli&&cli.connected?'Game not found yet. Check the code with your coach. Still trying...':'Trying another route...');$('joinbtn').disabled=false}
+ else st('Lost the game. Reconnecting...');bi++;start()}
 function flash(c){const f=$('flash');f.className='flash '+c;f.style.opacity=1;setTimeout(()=>f.style.opacity=0,500);if(navigator.vibrate)navigator.vibrate(c==='g'?[60,40,60]:250)}
-function onData(d){if(d.t==='banned'){st('The coach removed you from this game.');conn.close();return}
+function onData(d){gotAt=Date.now();if(d.t==='banned'){stopped=true;st('The coach removed you from this game.');clearInterval(pingT);try{cli.end(true)}catch(e){}return}
  if(d.t==='result'){flash(d.ok?'g':'r');if(!d.ok){cool=Date.now()+8000;st('Wrong code! Alarm! Wait 8 seconds and talk to your team.')}else st('');return}
- if(d.t!=='state')return;if(!joined){joined=true;$('joinv').classList.add('hidden');$('gamev').classList.remove('hidden')}
+ if(d.t!=='state')return;st('');if(!joined){joined=true;$('joinv').classList.add('hidden');$('gamev').classList.remove('hidden')}
  const k=d.phase+d.idx+d.solvedCount;const keep=(k===lastKey)&&$('guess')?$('guess').value:'';lastKey=k;V=d;render(keep)}
 function left(){return V.pausedLeft!=null?V.pausedLeft:(V.endAt?V.endAt-Date.now():40*60000)}
 setInterval(()=>{if(!V)return;const s=Math.max(0,Math.ceil(left()/1000));$('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+(V.pausedLeft!=null?' ⏸':'');$('clock').classList.toggle('low',s<120);
@@ -101,7 +106,7 @@ function render(keep){$('me').textContent=V.name;let h='';
   else h+=`<input id="guess" placeholder="Answer" autocomplete="off" maxlength="20"><button id="trybtn">TRY THE LOCK &#128275;</button>`}
  $('gcard').innerHTML=h;if(keep&&$('guess'))$('guess').value=keep}
 document.addEventListener('click',e=>{if(e.target.id!=='trybtn')return;const g=$('guess'),v=g.value.trim();if(!v){g.focus();return}
- if(Date.now()<cool)return;if(!conn||!conn.open){st('Not connected yet. Hang on...');return}conn.send({t:'guess',cid,room:V.idx,v:v.slice(0,20)});g.value=''});
+ if(Date.now()<cool)return;if(!send({t:'guess',cid,room:V.idx,v:v.slice(0,20)})){st('Not connected yet. Hang on...');return}g.value=''});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='guess')$('trybtn')&&$('trybtn').click();if(e.target.id==='code'||e.target.id==='name')$('joinbtn').click()}});
 if(hashCode&&$('name').value)$('joinbtn').click();
 </script></body></html>

@@ -55,13 +55,13 @@ input[type=text]{font:inherit;padding:7px 9px;border:1px solid #cbd5e1;border-ra
    <tr><td>5&ndash;45</td><td><b>Escape!</b> 6 locks, 40-minute clock. Each kid's device shows a different clue card, and the big screen shows who holds which clue, so they must unmute and talk. Anyone can type the answer. A wrong guess sets off the alarm, costs 20 seconds and locks that kid out for 8 seconds. When a lock opens, the next one appears by itself.</td></tr>
    <tr><td>45&ndash;50</td><td><b>Escaped screen</b> with time left and who cracked each lock. Walk through any lock they found hard.</td></tr></table>
    <p class="small"><b>Your levers:</b> <i>Give hint</i> shows a hint and costs 2 minutes. <i>+5 min</i> if they are close. <i>Pause</i> freezes the clock and the locks. <i>Open lock</i> skips one if they are badly stuck. If someone can't connect, type their guess in <i>Guess for the class</i>.</p>
-   <p class="small"><b>Setup:</b> use a home network with the Cisco VPN <b>off</b>. Click <i>Open big screen</i>, then share <b>that window only</b> in Webex. Tick "Share computer audio" for sound, and click the sound button on the big screen once.</p>
+   <p class="small"><b>Setup:</b> Click <i>Open big screen</i>, then share <b>that window only</b> in Webex. Tick "Share computer audio" for sound, and click the sound button on the big screen once.</p>
    <div class="row"><button class="danger" id="reset">Reset game (keeps the code)</button></div></div>
  </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
-const KEY='escape_fd23e9d2',SCREEN='escape_fd23e9d2.html',PREFIX='moems-escape-fd23e9d2-';
+const KEY='escape_fd23e9d2',SCREEN='escape_fd23e9d2.html',TOPIC='moems/escape/fd23e9d2/',BROKERS=["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt"];
 const ROOMS=[{"id": "r1", "icon": "&#128377;&#65039;", "name": "The Claw Machine", "story": "The claw machine is holding the key to the next room. Its lock needs a 3-digit code.", "ask": "What is the 3-digit code?", "visual": "<div class=\"lock3\"><span>?</span><span>?</span><span>?</span></div>", "clues": ["The 1st digit is the only even prime number.", "The 2nd digit is the same as the 1st digit.", "The 3rd digit is the number of faces on a pyramid with a square base.", "Check: the three digits add up to 9."], "acc": ["225"], "ans": "225", "why": "2 is the only even prime. The 2nd digit is also 2. A square-based pyramid has 1 square + 4 triangles = 5 faces.", "hint": "A square-based pyramid has a square on the bottom and triangles on the sides. Count them all."}, {"id": "r2", "icon": "&#128126;", "name": "The Glitched Cabinet", "story": "An old arcade cabinet is flashing a scrambled password. Type the real word to power it up.", "ask": "What is the secret word?", "visual": "<div class=\"crt\">46 &middot; 25 &middot; 70 &middot; 13 &middot; 34</div>", "clues": ["A = 1, B = 2, C = 3, &hellip; Z = 26.", "The cabinet multiplied every letter number by 3.", "After multiplying, it subtracted 2 from every number.", "The word is something every screen is made of."], "acc": ["PIXEL", "PIXELS"], "ans": "PIXEL", "why": "Undo it backwards: add 2, then divide by 3. 46&rarr;16=P, 25&rarr;9=I, 70&rarr;24=X, 13&rarr;5=E, 34&rarr;12=L.", "hint": "Work backwards. Add 2 to each number, then divide by 3, then turn the number into a letter."}, {"id": "r3", "icon": "&#9878;&#65039;", "name": "The Prize Counter", "story": "The prize counter scale guards the door. Put the right weight on it to open the gate.", "ask": "How many kg do 5 snowmen weigh?", "visual": "<div class=\"emo\">&#9731;&#65039;&#9731;&#65039;&#9731;&#65039;&#9731;&#65039;&#9731;&#65039; = <b>? kg</b></div>", "clues": ["1 present weighs the same as 2 candy canes.", "2 snowmen weigh the same as 3 presents.", "1 candy cane weighs 4 kg."], "acc": ["60", "60KG"], "ans": "60 kg", "why": "A present is 2 &times; 4 = 8 kg. 3 presents are 24 kg, so 2 snowmen are 24 kg and 1 snowman is 12 kg. 5 snowmen are 60 kg.", "hint": "Start with the candy cane, then work out a present, then a snowman."}, {"id": "r4", "icon": "&#129302;", "name": "The Robot Guards", "story": "Three robot guards stand by three doors. Only one door leads out, and <b>exactly one</b> robot is telling the truth.", "ask": "Which door is the exit: RED, BLUE or GREEN?", "visual": "<div class=\"doors\"><span class=\"d red\">RED</span><span class=\"d blue\">BLUE</span><span class=\"d green\">GREEN</span></div>", "clues": ["Robot 1 says: &ldquo;The exit is the RED door.&rdquo;", "Robot 2 says: &ldquo;The exit is NOT the BLUE door.&rdquo;", "Robot 3 says: &ldquo;The exit is NOT the RED door.&rdquo;", "Remember: exactly ONE robot is telling the truth. The other two are lying."], "acc": ["BLUE", "BLUEDOOR", "THEBLUEDOOR"], "ans": "BLUE", "why": "Try each door. If it is RED, robots 1 and 2 are both telling the truth. If it is GREEN, robots 2 and 3 are. Only BLUE makes exactly one robot (robot 3) tell the truth.", "hint": "Pretend each door is the exit, one at a time. Count how many robots would be telling the truth."}, {"id": "r5", "icon": "&#128302;", "name": "The Magic Vault", "story": "The vault has a 3&times;3 grid. Each number 1 to 9 is used once, and every row, column and diagonal adds up to the same total.", "ask": "What 3-digit code is in the bottom row (left to right)?", "visual": "<div class=\"grid\"><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span><span class=\"hl\">?</span><span class=\"hl\">?</span><span class=\"hl\">?</span></div>", "clues": ["The top-left square is 2.", "The top-right square is 6.", "The centre square is 5.", "The vault code is the bottom row, read left to right."], "acc": ["438"], "ans": "438", "why": "1 to 9 adds to 45, so each row adds to 15. Top row: 2 + 7 + 6. Diagonals through 5 give the bottom corners 8 (opposite 2) and 4 (opposite 6). Bottom middle is 15 &minus; 4 &minus; 8 = 3.", "hint": "1 + 2 + &hellip; + 9 = 45, and there are 3 rows, so every line adds to 15. Use the diagonals through the centre first."}, {"id": "r6", "icon": "&#128682;", "name": "The Exit Door", "story": "The final door! Its keypad needs a 4-digit master code built from the locks you already cracked.", "ask": "What is the 4-digit master code?", "visual": "<div class=\"lock3 four\"><span>?</span><span>?</span><span>?</span><span>?</span></div>", "clues": ["Start with the Claw Machine code.", "Add the Magic Vault code.", "Add 9 times the Prize Counter answer."], "acc": ["1203"], "ans": "1203", "why": "225 + 438 + 9 &times; 60 = 225 + 438 + 540 = 1203.", "hint": "The Evidence board on the big screen has all your old codes."}];const L='ABCDEF';const DUR=40*60000,PEN=20000,HINTPEN=120000;
 const JOIN=new URL('../escape.html',location.href).href;
 const newCode=()=>String(Math.floor(1000+Math.random()*9000));
@@ -90,13 +90,20 @@ function playerView(cid){const room=S.phase==='room'?ROOMS[S.idx]:null;
  if(room){const d=deal(room);v.room={icon:room.icon,name:room.name,story:room.story,visual:room.visual,ask:room.ask};v.clues=(d[cid]||[]).map(j=>[L[j],room.clues[j]]);v.hint=S.hints[room.id]?room.hint:'';
   v.justSolved=(Date.now()<S.justUntil&&S.lastSolve)?S.lastSolve:null}
  return v}
-let peer=null;const conns=new Set();
+let clients=[];const link={},seen={};
 function net(t,up){$('net').textContent=t;$('net').className='net'+(up?' up':'')}
-function startPeer(){if(!window.Peer){net('PeerJS failed to load');return}peer=new Peer(PREFIX+S.code);
- peer.on('open',()=>net('Game open · code '+S.code,true));
- peer.on('connection',cn=>{cn.on('open',()=>conns.add(cn));cn.on('data',d=>onMsg(cn,d));cn.on('close',()=>{conns.delete(cn);if(cn.cid&&S.players[cn.cid]){S.players[cn.cid].on=false;push()}})});
- peer.on('disconnected',()=>{net('Reconnecting to the server...');setTimeout(()=>{try{peer.reconnect()}catch(e){}},1500)});
- peer.on('error',e=>{if(e.type==='unavailable-id'){net('Code still in use, retrying...');try{peer.destroy()}catch(x){}setTimeout(startPeer,4000)}else if(e.type!=='peer-unavailable')net('Network: '+e.type)})}
+function base(){return TOPIC+S.code+'/'}
+function sendTo(cid,o){const c=link[cid];if(c&&c.connected){try{c.publish(base()+'p/'+cid,JSON.stringify(o))}catch(e){}}}
+function mk(cid){return {cid,send:o=>sendTo(cid,o)}}
+function netUp(){const n=clients.filter(c=>c.connected).length;net(n?'Game open \u00b7 code '+S.code+(n<clients.length?' (1 of 2 relays)':''):'Connecting to the relay...',n>0)}
+function startPeer(){if(!window.mqtt){net('Could not load mqtt.js. Check internet and refresh.');return}
+ clients=BROKERS.map(url=>{const c=mqtt.connect(url,{clientId:'coach_'+Math.random().toString(16).slice(2,10),clean:true,reconnectPeriod:2000,connectTimeout:8000,keepalive:30});
+  c.on('connect',()=>{c.subscribe(base()+'up');netUp()});c.on('close',netUp);c.on('offline',netUp);
+  c.on('message',(t,m)=>{let d;try{d=JSON.parse(m.toString())}catch(e){return}if(!d||typeof d!=='object'||typeof d.cid!=='string'||d.cid.length>60)return;
+   link[d.cid]=c;seen[d.cid]=Date.now();const p=S.players[d.cid];
+   if(d.t==='ping'){if(p&&!S.banned[d.cid]){if(p.on===false){p.on=true;push()}else sendTo(d.cid,playerView(d.cid))}else if(S.banned[d.cid])sendTo(d.cid,{t:'banned'});return}
+   onMsg(mk(d.cid),d)});return c})}
+setInterval(()=>{let ch=false;Object.keys(S.players).forEach(c=>{if(S.players[c].on!==false&&(!seen[c]||Date.now()-seen[c]>25000)){S.players[c].on=false;ch=true}});if(ch)push()},5000);
 function feed(h){S.feed.push(h);if(S.feed.length>40)S.feed=S.feed.slice(-40)}
 const cool={};
 function guess(cid,who,v,cn){if(S.phase!=='room'||S.pausedLeft!=null||Date.now()<S.justUntil)return;const room=ROOMS[S.idx];if(S.solved[room.id])return;
@@ -110,10 +117,10 @@ function onMsg(cn,d){if(!d||typeof d!=='object')return;
  if(d.t==='join'&&typeof d.cid==='string'&&d.cid.length<60){if(S.banned[d.cid]){cn.send({t:'banned'});return}
   let name=String(d.name||'Player').replace(/[<>]/g,'').trim().slice(0,16)||'Player';
   if(Object.keys(S.players).some(c=>c!==d.cid&&!S.banned[c]&&S.players[c].name.toLowerCase()===name.toLowerCase()))name=name.slice(0,13)+' '+(Object.keys(S.players).length+1);
-  const isNew=!S.players[d.cid];cn.cid=d.cid;S.players[d.cid]={name,on:true};if(isNew)feed('&#128994; '+esc(name)+' joined');push();return}
+  const isNew=!S.players[d.cid];S.players[d.cid]={name,on:true};if(isNew)feed('&#128994; '+esc(name)+' joined');push();return}
  if(d.t==='guess'&&cn.cid&&S.players[cn.cid]&&!S.banned[cn.cid]&&d.room===S.idx)guess(cn.cid,S.players[cn.cid].name,String(d.v).slice(0,20),cn)}
 function push(){localStorage.setItem(KEY,JSON.stringify(S));const v=screenView();localStorage.setItem(KEY+'_view',JSON.stringify(v));if(bc)bc.postMessage(v);
- conns.forEach(cn=>{if(cn.open&&cn.cid&&S.players[cn.cid]&&!S.banned[cn.cid]){try{cn.send(playerView(cn.cid))}catch(e){}}});render()}
+ Object.keys(link).forEach(c=>{if(S.players[c]&&!S.banned[c])sendTo(c,playerView(c))});render()}
 setInterval(()=>{$('clock').textContent=mmss(left());if(S.phase==='room'&&S.pausedLeft==null&&S.endAt&&left()<=0){S.phase='end';S.finalLeft=0;S.pausedLeft=0;S.endAt=null;feed('&#129482; Time is up!');push()}
  if(S.justUntil&&Date.now()>S.justUntil&&S.justUntil>0&&S.phase==='room'&&S.solved[ROOMS[S.idx].id]){advance()}},500);
 function render(){$('code').textContent=S.code;$('joinurl').textContent=JOIN.replace(/^https?:\/\//,'')+' (or the QR on the big screen)';
@@ -134,7 +141,7 @@ function render(){$('code').textContent=S.code;$('joinurl').textContent=JOIN.rep
  $('cur').innerHTML=h;
  const g=S.guesses.slice(-14).reverse();$('glog').innerHTML=g.length?'<table class="g">'+g.map(x=>`<tr><td>${esc(x.who)}</td><td>${esc(x.v)}</td><td>${(ROOMS.find(r=>r.id===x.room)||{}).name||''}</td><td class="${x.ok?'ok':'no'}">${x.ok?'opened':'wrong'}</td></tr>`).join('')+'</table>':'No guesses yet.'}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.kick){const c=b.dataset.kick;if(confirm('Remove '+S.players[c].name+'?')){S.banned[c]=true;conns.forEach(cn=>{if(cn.cid===c){try{cn.send({t:'banned'})}catch(x){}}});push()}return}
+ if(b.dataset.kick){const c=b.dataset.kick;if(confirm('Remove '+S.players[c].name+'?')){S.banned[c]=true;sendTo(c,{t:'banned'});push()}return}
  const a=b.dataset.act;
  if(a==='start'){S.phase='room';S.idx=0;S.endAt=Date.now()+DUR;S.pausedLeft=null;feed('&#9201;&#65039; The escape has started!');push()}
  if(a==='hint'){const r=ROOMS[S.idx];if(!S.hints[r.id]){S.hints[r.id]=true;if(S.endAt)S.endAt-=HINTPEN;else if(S.pausedLeft!=null)S.pausedLeft-=HINTPEN;feed('&#128161; Hint used on '+r.name+' &minus;2:00');push()}}
