@@ -95,7 +95,7 @@ function flash(c){const f=$('flash');f.className='flash '+c;f.style.opacity=1;se
 let skew=0;
 function onData(d){gotAt=Date.now();if(d.now)skew=d.now-Date.now();if(d.t==='banned'){stopped=true;st('The coach removed you from this game.');clearInterval(pingT);try{cli.end(true)}catch(e){}return}
  if(d.t==='bres'){flash(d.ok?'g':'r');if(!d.ok)bcool=Date.now()+4000;lastB=d.ok?'<div class="res ok">&#9989; +$'+V.right+' for the class!</div>':'<div class="res no">&#10060; &minus;$'+V.wrong+'. The answer was '+d.ans+'.</div>';return}
- if(d.t==='result'){flash(d.ok?'g':'r');if(!d.ok){cool=Date.now()+8000;st('Wrong! Alarm! Wait 8 seconds and check with your team.')}else st('');return}
+ if(d.t==='result'){flash(d.ok?'g':'r');if(!d.ok){cool=Date.now()+15000;st('Wrong! Alarm! Wait 15 seconds and check with your team.')}else st('');return}
  if(d.t!=='state')return;st('');if(!joined){joined=true;$('joinv').classList.add('hidden');$('gamev').classList.remove('hidden')}
  const g=$('guess')||$('bankin');if(g&&sel)drafts[sel]=g.value;const newQ=V&&d.q!==V.q;V=d;if(newQ)drafts.bank='';pickSel();render()}
 function pickSel(){if(!V.rooms||sel==='bank')return;const open=V.rooms.filter(r=>!r.locked&&r.solved==null);const cur=V.rooms.find(r=>r.id===sel);
