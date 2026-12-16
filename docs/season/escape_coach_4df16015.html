@@ -209,7 +209,7 @@ function screenView(){const ids=pids();
  const cr={};ROOMS.forEach(r=>{const s=S.solved[r.id];if(s&&s.who&&s.who!=='Coach')cr[s.who]=(cr[s.who]||0)+1});v.crackers=Object.entries(cr).sort((a,b)=>b[1]-a[1]);
  if(S.phase!=='lobby')v.rooms=ROOMS.map(r=>Object.assign(roomPublic(r),{holders:holders(r.id)}));
  return v}
-function playerView(cid){const v={t:'state',name:S.players[cid].name,n:pids().length,phase:S.phase,endAt:S.endAt,pausedLeft:S.pausedLeft,escaped:!!S.solved.r9,powered:!!S.powered,goal:B_GOAL,mainDone:MAIN.filter(id=>S.solved[id]).length,bank:S.bank,tokens:S.tokens,nextAt:(S.milestone+1)*B_STEP,step:B_STEP,right:B_RIGHT,wrong:B_WRONG};
+function playerView(cid){const v={t:'state',now:Date.now(),name:S.players[cid].name,n:pids().length,phase:S.phase,endAt:S.endAt,pausedLeft:S.pausedLeft,escaped:!!S.solved.r9,powered:!!S.powered,goal:B_GOAL,mainDone:MAIN.filter(id=>S.solved[id]).length,bank:S.bank,tokens:S.tokens,nextAt:(S.milestone+1)*B_STEP,step:B_STEP,right:B_RIGHT,wrong:B_WRONG};
  if(S.phase==='room'){if(!S.q[cid])S.q[cid]=quickQ();v.q=S.q[cid].text}
  if(S.phase==='room'){const mine=cardsOf(cid);v.rooms=ROOMS.map(r=>{const p=roomPublic(r);p.clues=mine.filter(k=>k.startsWith(r.id+'|')).map(k=>{const j=+k.split('|')[1];return [L[j],r.clues[j]]});
   if(!p.clues.length&&!p.locked)p.holders=holders(r.id).filter(h=>h[1].length).map(h=>'Clue '+h[0]+': '+h[1].map(esc).join(', ')).join('<br>');return p})}
@@ -281,7 +281,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.skip){const r=RID(b.dataset.skip);if(confirm('Open "'+r.name+'" without solving it?')){S.solved[r.id]={who:'Coach',t:Date.now()};S.lastSolve={who:'Coach',room:r.name.replace('The ','').toUpperCase(),ans:r.ans,t:Date.now()};feed('&#128273; Coach opened '+r.name);
   if(r.id==='r9'){S.phase='end';S.finalLeft=left();S.endAt=null;S.pausedLeft=S.finalLeft}push()}return}
  const a=b.dataset.act;
- if(a==='start'){S.phase='room';S.endAt=Date.now()+DUR;S.pausedLeft=null;feed('&#9201;&#65039; The escape has started!');push()}
+ if(a==='start'){S.phase='room';S.startedAt=Date.now();S.endAt=Date.now()+DUR;S.pausedLeft=null;feed('&#9201;&#65039; The escape has started!');push()}
  if(a==='cg'){const v=$('cg').value.trim(),id=$('cgroom').value;if(v&&id){guess(null,'Coach',id,v);$('cg').value=''}}
  if(a==='revive'){S.phase='room';S.pausedLeft=null;S.endAt=Date.now()+5*60000;feed('&#9201;&#65039; +5 minutes!');push()}});
 $('pausebtn').onclick=()=>{if(S.phase!=='room')return;if(S.pausedLeft==null){S.pausedLeft=left();S.endAt=null}else{S.endAt=Date.now()+S.pausedLeft;S.pausedLeft=null}push()};
@@ -291,5 +291,13 @@ $('openscreen').onclick=()=>{window.open(SCREEN,'escape_screen','width=1280,heig
 $('soundbtn').onclick=()=>{S.sound=!S.sound;push()};
 $('reset').onclick=()=>{if(confirm('Reset the whole game? Players, guesses and the clock are cleared, and the puzzles get new numbers. The code stays the same.')){S=fresh(S.code);ROOMS=buildRooms(makeParams(S.seed));push()}};
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cg')document.querySelector('[data-act=cg]').click()});
+const ME=Math.random().toString(36).slice(2),hostBC=('BroadcastChannel' in window)?new BroadcastChannel(KEY+'_host'):null;let dead=false;
+function retire(){if(dead)return;dead=true;clients.forEach(c=>{try{c.end(true)}catch(e){}});clients=[];
+ document.body.innerHTML='<div style="font:20px -apple-system,sans-serif;max-width:640px;margin:15vh auto;text-align:center;line-height:1.5"><h1 style="color:#6b21a8">This coach panel is switched off</h1><p>The game was opened in another coach tab, and only one tab can run it at a time. Use the newer tab and close this one.</p></div>'}
+if(hostBC){hostBC.onmessage=e=>{if(e.data&&e.data.t==='takeover'&&e.data.id!==ME)retire()};hostBC.postMessage({t:'takeover',id:ME})}
+const _push=push;push=function(){if(dead)return;_push()};
+// 3) A game left over from an earlier test asks before continuing.
+if(S.phase!=='lobby'){const ago=S.startedAt?Math.round((Date.now()-S.startedAt)/60000):null;
+ if(confirm('A game from earlier is still saved'+(ago!=null?' (started '+ago+' min ago)':'')+'.\n\nOK = start fresh (new puzzles, timer back to 40:00)\nCancel = keep playing the old game'))S=fresh(S.code),ROOMS=buildRooms(makeParams(S.seed))}
 startRelay();push();
 </script></body></html>
