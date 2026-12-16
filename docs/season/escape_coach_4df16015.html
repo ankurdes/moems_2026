@@ -116,6 +116,41 @@ function quickQ(){const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[
   ()=>{const a=ri(3,9),b=ri(a+1,12);return [`What is ${b}<sup>2</sup> &minus; ${a}<sup>2</sup> &minus; (${b} &minus; ${a})<sup>2</sup>?`,b*b-a*a-(b-a)**2]},
   ()=>{const x=ri(2,9),y=ri(2,9);return [`If x + y = ${x+y} and xy = ${x*y}, what is x<sup>2</sup> + y<sup>2</sup>?`,x*x+y*y]}];
  for(;;){const q=pick(T)();if(q&&q[1]>0&&Number.isInteger(q[1]))return {text:q[0],ans:q[1]}}}
+function buildBonus(seed){const r=rng(seed),ri=(a,b)=>a+Math.floor(r()*(b-a+1)),pick=a=>a[Math.floor(r()*a.length)];
+ // B1 mystery 3-digit number: every clue is needed, and together they give exactly one number
+ const dg=n=>[Math.floor(n/100),Math.floor(n/10)%10,n%10],MN=buildBonus.mn||(buildBonus.mn=[]);
+ if(!MN.length)for(let n=100;n<=999;n++)for(const k of [7,9,11,13]){const[a,b,c]=dg(n);if(a<=c||n%k)continue;
+  const C=[x=>{const[p,q,t]=dg(x);return p+q+t===a+b+c},x=>x%k===0,x=>{const[p,,t]=dg(x);return p>t&&p-t===a-c}];
+  const sol=m=>{let z=0;for(let x=100;x<=999;x++)if(C.every((f,i)=>i===m||f(x)))z++;return z};
+  if(sol(-1)===1&&[0,1,2].every(m=>sol(m)>1))MN.push({n,a,b,c,k})}
+ const mn=pick(MN);
+ // B2 coin machine: count the ways to make an amount
+ const cs=pick([[5,10,25],[5,10,20],[10,20,50],[5,20,25]]),amt=cs[0]===10?10*ri(10,15):5*ri(14,24);
+ const ways=(()=>{const w=Array(amt+1).fill(0);w[0]=1;cs.forEach(c=>{for(let x=c;x<=amt;x++)w[x]+=w[x-c]});return w[amt]})();
+ // B3 frozen grid: lattice paths that avoid one frozen corner
+ const W=ri(4,6),H=ri(3,5);let bx,by;do{bx=ri(1,W-1);by=ri(1,H-1)}while(bx===by&&W===H);
+ const Cn=(n,k)=>{let v=1;for(let i=1;i<=k;i++)v=v*(n-k+i)/i;return Math.round(v)};const paths=Cn(W+H,W)-Cn(bx+by,bx)*Cn(W-bx+H-by,W-bx);
+ const cents=c=>c+'&cent; ('+({5:'nickel',10:'dime',20:'twenty-cent token',25:'quarter',50:'half dollar'}[c])+')';
+ const GRID='<svg viewBox="0 0 200 150" style="width:10em"><rect x="5" y="5" width="190" height="140" rx="10" fill="#0b1630" stroke="#22d3ee" stroke-width="3"/>'+[0,1,2,3,4].map(i=>`<line x1="${30+i*35}" y1="25" x2="${30+i*35}" y2="125" stroke="#38bdf8" stroke-width="2"/>`).join('')+[0,1,2,3].map(i=>`<line x1="30" y1="${25+i*33.3}" x2="170" y2="${25+i*33.3}" stroke="#38bdf8" stroke-width="2"/>`).join('')+'<circle cx="30" cy="125" r="7" fill="#4ade80"/><circle cx="170" cy="25" r="7" fill="#f43f5e"/><text x="100" y="142" fill="#94a3b8" font-size="11" text-anchor="middle">NOT TO SCALE</text></svg>';
+ return [
+ {id:'b1',icon:'&#128290;',name:'Frostbyte’s Number',story:'BONUS. Frostbyte hid his secret 3-digit number. Every clue matters.',ask:'What is Frostbyte’s number?',
+  visual:'<div class="crt">? ? ?</div>',
+  clues:[`Its three digits add up to ${mn.a+mn.b+mn.c}.`,`It is a multiple of ${mn.k}.`,`Reverse its digits and you get a number that is ${99*(mn.a-mn.c)} smaller.`,'It is a 3-digit number. Reversing means writing the digits backwards, like 527 &rarr; 725. You need all of the other clues.'],
+  acc:[mn.n+''],ans:mn.n+'',num:mn.n,
+  why:`Reversing abc changes it by 99 &times; (a &minus; c), so a &minus; c = ${mn.a-mn.c}. Combine with digit sum ${mn.a+mn.b+mn.c} and multiple of ${mn.k}, and only ${mn.n} fits.`,
+  hint:'abc &minus; cba = 99 &times; (a &minus; c). Use that first to find how far apart the first and last digits are.'},
+ {id:'b2',icon:'&#129689;',name:'The Coin Machine',story:'BONUS. The jackpot machine pays out only if you know every way to feed it.',ask:'How many different ways can you make the amount?',
+  visual:'<div class="figs"><div>&#129689;</div><div>&#129689;&#129689;</div><div class="big">? ways</div></div>',
+  clues:[`The machine takes ${cents(cs[0])} coins.`,`It also takes ${cents(cs[1])} coins.`,`It also takes ${cents(cs[2])} coins.`,`You must put in exactly ${amt}&cent;. Order does not matter, and you don&rsquo;t have to use every coin type.`],
+  acc:[ways+''],ans:ways+'',num:ways,
+  why:`Go through the number of ${cs[2]}&cent; coins (0, 1, 2, &hellip;), then the number of ${cs[1]}&cent; coins. The ${cs[0]}&cent; coins fill the rest. Total: ${ways} ways.`,
+  hint:`Fix the number of ${cs[2]}&cent; coins first. For each choice, count how many ${cs[1]}&cent; coins can fit.`},
+ {id:'b3',icon:'&#129482;',name:'The Frozen Grid',story:'BONUS. Escape across a grid of streets, but one corner is frozen solid.',ask:'How many different routes get you from Start (green) to Finish (red)?',
+  visual:GRID,
+  clues:[`The grid is ${W} blocks wide.`,`The grid is ${H} blocks tall.`,`The corner ${bx} block${bx>1?'s':''} right and ${by} block${by>1?'s':''} up from Start is frozen. You cannot pass through it.`,'You can only move right or up, along the streets.'],
+  acc:[paths+''],ans:paths+'',num:paths,
+  why:`All routes: C(${W+H}, ${W}) = ${Cn(W+H,W)}. Routes through the frozen corner: C(${bx+by}, ${bx}) &times; C(${W-bx+H-by}, ${W-bx}) = ${Cn(bx+by,bx)*Cn(W-bx+H-by,W-bx)}. Subtract: ${paths}.`,
+  hint:'Count all routes, then subtract the ones that go through the frozen corner. Or write the number of routes to each corner on the grid (each corner = left + below).'}]}
 function buildRooms(P){const {f,e,sh,word,m,perm,crt,walk,lk}=P;const n=sh[1],d=n*(n-3)/2;
  const enc=[...word].map(c=>String.fromCharCode((c.charCodeAt(0)-65+d)%26+65)).join(' ');
  const honest=perm.indexOf(3)+1,mAns=m*m+3*m,code=(crt+f.ans)*honest+lk.cnt+walk.hyp;
@@ -179,7 +214,8 @@ const JOIN=new URL('../escape.html',location.href).href;
 const newCode=()=>String(Math.floor(1000+Math.random()*9000));
 const fresh=code=>({code:code||newCode(),seed:(Math.random()*4294967296)>>>0,phase:'lobby',endAt:null,pausedLeft:null,solved:{},hints:{},players:{},banned:{},guesses:[],feed:[],sound:true,finalLeft:0,lastWrong:null,lastSolve:null,hintT:0,bank:0,milestone:0,tokens:0,q:{},tokenT:0});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}if(S.seed==null||S.bank==null)S=fresh(S.code);
-let ROOMS=buildRooms(makeParams(S.seed));const RID=id=>ROOMS.find(r=>r.id===id);
+let ROOMS=buildRooms(makeParams(S.seed)),BONUS=buildBonus(S.seed+7);const RID=id=>ROOMS.find(r=>r.id===id)||BONUS.find(r=>r.id===id);
+const ACT=()=>S.bonus?BONUS:ROOMS,BIDS=['b1','b2','b3'],BDUR=20*60000;
 const bc=('BroadcastChannel' in window)?new BroadcastChannel(KEY):null;const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
@@ -191,27 +227,30 @@ function left(){return S.pausedLeft!=null?S.pausedLeft:(S.endAt?S.endAt-Date.now
 function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 const exitOpen=()=>MAIN.every(id=>S.solved[id])&&!!S.powered;
 function checkExit(){if(!S.exitAnn&&exitOpen()){S.exitAnn=true;feed('&#128682; The Exit Door is open!')}}
-function isOpen(id){return S.phase==='room'&&!S.solved[id]&&(id==='r9'?exitOpen():true)}
+function isOpen(id){if(S.phase!=='room'||S.solved[id])return false;if(S.bonus)return BIDS.includes(id);return BIDS.includes(id)?false:(id==='r9'?exitOpen():true)}
 // Clue cards for the 5 main rooms are shuffled and handed out round-robin, so each kid gets cards from several rooms.
 function dealMain(){const ids=pids().slice().sort((a,b)=>hash(a+S.seed)-hash(b+S.seed)),N=ids.length,out={};ids.forEach(c=>out[c]=[]);if(!N)return out;
  const cards=[];MAIN.forEach(id=>RID(id).clues.forEach((x,j)=>cards.push(id+'|'+j)));cards.sort((a,b)=>hash(a+':'+S.seed)-hash(b+':'+S.seed));
  const slots=Math.max(cards.length,2*N);for(let s=0;s<slots;s++){const c=ids[s%N],k=cards[s%cards.length];if(!out[c].includes(k))out[c].push(k)}return out}
 function dealExit(){const ids=pids().slice().sort((a,b)=>hash(a+'x'+S.seed)-hash(b+'x'+S.seed)),N=ids.length,K=4,out={};
  ids.forEach((c,i)=>{out[c]=(N<=K?[0,1,2,3].filter(j=>j%N===i):[i%K]).map(j=>'r9|'+j)});return out}
-function cardsOf(cid){const a=dealMain()[cid]||[],b=exitOpen()?(dealExit()[cid]||[]):[];return a.concat(b)}
-function holders(id){const D=id==='r9'?dealExit():dealMain(),ids=pids();return RID(id).clues.map((x,j)=>[L[j],ids.filter(c=>(D[c]||[]).includes(id+'|'+j)).map(c=>S.players[c].name)])}
+function dealBonus(){const ids=pids().slice().sort((a,b)=>hash(a+'b'+S.seed)-hash(b+'b'+S.seed)),N=ids.length,out={};ids.forEach(c=>out[c]=[]);if(!N)return out;
+ const cards=[];BIDS.forEach(id=>RID(id).clues.forEach((x,j)=>cards.push(id+'|'+j)));cards.sort((a,b)=>hash(a+':b'+S.seed)-hash(b+':b'+S.seed));
+ const slots=Math.max(cards.length,2*N);for(let s=0;s<slots;s++){const c=ids[s%N],k=cards[s%cards.length];if(!out[c].includes(k))out[c].push(k)}return out}
+function cardsOf(cid){if(S.bonus)return dealBonus()[cid]||[];const a=dealMain()[cid]||[],b=exitOpen()?(dealExit()[cid]||[]):[];return a.concat(b)}
+function holders(id){const D=BIDS.includes(id)?dealBonus():id==='r9'?dealExit():dealMain(),ids=pids();return RID(id).clues.map((x,j)=>[L[j],ids.filter(c=>(D[c]||[]).includes(id+'|'+j)).map(c=>S.players[c].name)])}
 function solvedCount(){return ROOMS.filter(r=>S.solved[r.id]).length}
 function roomPublic(r){const s=S.solved[r.id];return {id:r.id,icon:r.icon,name:r.name,story:r.story,visual:r.visual,ask:r.ask,locked:r.id==='r9'&&!exitOpen(),solved:s?r.ans:null,solvedPlain:s?plain(r.ans):null,by:s?s.who:'',hint:S.hints[r.id]?r.hint:''}}
 function screenView(){const ids=pids();
  const v={code:S.code,phase:S.phase,players:ids.map(c=>S.players[c].name),solvedCount:solvedCount(),endAt:S.endAt,pausedLeft:S.pausedLeft,sound:S.sound,feed:S.feed.slice(-10),exitOpen:exitOpen(),
-  evidence:ROOMS.filter(r=>S.solved[r.id]).map(r=>[r.icon+' '+r.name.replace('The ',''),r.ans]),lastWrong:S.lastWrong,lastSolve:S.lastSolve,hintT:S.hintT,escaped:S.phase==='end'&&!!S.solved.r9,finalLeft:S.finalLeft,
-  wrong:S.guesses.filter(g=>!g.ok).length,hints:Object.keys(S.hints).length,bank:S.bank,tokens:S.tokens,nextAt:(S.milestone+1)*B_STEP,tokenT:S.tokenT,powered:!!S.powered,goal:B_GOAL,mainDone:MAIN.filter(id=>S.solved[id]).length};
+  evidence:ACT().filter(r=>S.solved[r.id]).map(r=>[r.icon+' '+r.name.replace('The ',''),r.ans]),lastWrong:S.lastWrong,lastSolve:S.lastSolve,hintT:S.hintT,escaped:S.phase==='end'&&!!S.solved.r9,finalLeft:S.finalLeft,
+  wrong:S.guesses.filter(g=>!g.ok).length,hints:Object.keys(S.hints).length,bank:S.bank,tokens:S.tokens,nextAt:(S.milestone+1)*B_STEP,tokenT:S.tokenT,powered:!!S.powered,goal:B_GOAL,mainDone:MAIN.filter(id=>S.solved[id]).length,bonus:!!S.bonus,bonusDone:BIDS.filter(id=>S.solved[id]).length,bonusLeft:S.bonusLeft||0};
  const cr={};ROOMS.forEach(r=>{const s=S.solved[r.id];if(s&&s.who&&s.who!=='Coach')cr[s.who]=(cr[s.who]||0)+1});v.crackers=Object.entries(cr).sort((a,b)=>b[1]-a[1]);
- if(S.phase!=='lobby')v.rooms=ROOMS.map(r=>Object.assign(roomPublic(r),{holders:holders(r.id)}));
+ if(S.phase!=='lobby')v.rooms=ACT().map(r=>Object.assign(roomPublic(r),{holders:holders(r.id)}));
  return v}
-function playerView(cid){const v={t:'state',now:Date.now(),name:S.players[cid].name,n:pids().length,phase:S.phase,endAt:S.endAt,pausedLeft:S.pausedLeft,escaped:!!S.solved.r9,powered:!!S.powered,goal:B_GOAL,mainDone:MAIN.filter(id=>S.solved[id]).length,bank:S.bank,tokens:S.tokens,nextAt:(S.milestone+1)*B_STEP,step:B_STEP,right:B_RIGHT,wrong:B_WRONG};
+function playerView(cid){const v={t:'state',now:Date.now(),name:S.players[cid].name,n:pids().length,phase:S.phase,endAt:S.endAt,pausedLeft:S.pausedLeft,escaped:!!S.solved.r9,bonus:!!S.bonus,bonusDone:BIDS.filter(id=>S.solved[id]).length,powered:!!S.powered,goal:B_GOAL,mainDone:MAIN.filter(id=>S.solved[id]).length,bank:S.bank,tokens:S.tokens,nextAt:(S.milestone+1)*B_STEP,step:B_STEP,right:B_RIGHT,wrong:B_WRONG};
  if(S.phase==='room'){if(!S.q[cid])S.q[cid]=quickQ();v.q=S.q[cid].text}
- if(S.phase==='room'){const mine=cardsOf(cid);v.rooms=ROOMS.map(r=>{const p=roomPublic(r);p.clues=mine.filter(k=>k.startsWith(r.id+'|')).map(k=>{const j=+k.split('|')[1];return [L[j],r.clues[j]]});
+ if(S.phase==='room'){const mine=cardsOf(cid);v.rooms=ACT().map(r=>{const p=roomPublic(r);p.clues=mine.filter(k=>k.startsWith(r.id+'|')).map(k=>{const j=+k.split('|')[1];return [L[j],r.clues[j]]});
   if(!p.clues.length&&!p.locked)p.holders=holders(r.id).filter(h=>h[1].length).map(h=>'Clue '+h[0]+': '+h[1].map(esc).join(', ')).join('<br>');return p})}
  return v}
 // ---- relay (MQTT over WebSockets, two public brokers) ----
@@ -236,6 +275,7 @@ function guess(cid,who,id,v){const r=RID(id);if(!r||!isOpen(id)||S.pausedLeft!=n
  if(ok){S.solved[id]={who,t:Date.now()};S.lastSolve={who,room:r.name.replace('The ','').toUpperCase(),ans:r.ans,t:Date.now()};feed('&#128275; '+esc(who)+' cracked '+r.name+'!');
   checkExit();
   if(id==='r9'){S.phase='end';S.finalLeft=left();S.endAt=null;S.pausedLeft=S.finalLeft}
+  if(S.bonus&&BIDS.every(b=>S.solved[b])){S.phase='end';S.bonusLeft=left();S.endAt=null;S.pausedLeft=S.bonusLeft;feed('&#127942; ALL BONUS ROOMS CRACKED!')}
   if(cid)sendTo(cid,{t:'result',ok:true})}
  else{if(cid)cool[cid]=Date.now()+15000;const dup=S.guesses.slice(0,-1).some(x=>x.room===id&&!x.ok&&norm(x.v)===norm(v));const cut=dup?0:penalize(PEN);S.lastWrong={who,v,room:r.name.replace('The ',''),t:Date.now()};feed('&#128680; '+esc(who)+' tried '+esc(v)+' on '+r.name.replace('The ','')+(cut?' &minus;'+Math.round(cut/1000)+'s':''));if(cid)sendTo(cid,{t:'result',ok:false})}
  push()}
@@ -258,18 +298,21 @@ function onMsg(d){
  if(d.t==='guess'&&S.players[d.cid]&&!S.banned[d.cid])guess(d.cid,S.players[d.cid].name,String(d.room),String(d.v).slice(0,20))}
 function push(){localStorage.setItem(KEY,JSON.stringify(S));const v=screenView();localStorage.setItem(KEY+'_view',JSON.stringify(v));if(bc)bc.postMessage(v);
  Object.keys(link).forEach(c=>{if(S.players[c]&&!S.banned[c])sendTo(c,playerView(c))});render()}
-setInterval(()=>{$('clock').textContent=mmss(left());if(S.phase==='room'&&S.pausedLeft==null&&S.endAt&&left()<=0){S.phase='end';S.finalLeft=0;S.pausedLeft=0;S.endAt=null;feed('&#129482; Time is up!');push()}},500);
+setInterval(()=>{$('clock').textContent=mmss(left());if(S.phase==='room'&&S.pausedLeft==null&&S.endAt&&left()<=0){S.phase='end';S.finalLeft=0;S.pausedLeft=0;S.endAt=null;feed(S.bonus?'&#9201;&#65039; Bonus time is up!':'&#129482; Time is up!');push()}},500);
 function render(){$('code').textContent=S.code;$('joinurl').textContent=JOIN.replace(/^https?:\/\//,'')+' (or the QR on the big screen)';
  $('soundbtn').textContent=S.sound?'🔊 Sound on':'🔇 Sound off';$('pausebtn').textContent=S.pausedLeft!=null&&S.phase==='room'?'Resume':'Pause';
  const ids=pids();$('np').textContent=ids.length;
  $('plist').innerHTML=ids.map(c=>`<div class="${S.players[c].on===false?'off':''}"><span>${esc(S.players[c].name)}</span><button data-kick="${c}">&#10005;</button></div>`).join('')||'<div class="small">Nobody yet.</div>';
- const sel=$('cgroom').value;$('cgroom').innerHTML=ROOMS.filter(r=>isOpen(r.id)).map(r=>`<option value="${r.id}">${r.name.replace('The ','')}</option>`).join('');if(sel)$('cgroom').value=sel;
+ const sel=$('cgroom').value;$('cgroom').innerHTML=ACT().filter(r=>isOpen(r.id)).map(r=>`<option value="${r.id}">${r.name.replace('The ','')}</option>`).join('');if(sel)$('cgroom').value=sel;
  let h='';
  if(S.phase==='lobby')h=`<h2>Lobby</h2><p>The big screen shows the story, the join link, code <b>${S.code}</b> and a QR. Clues are dealt to whoever has joined, and they reshuffle if someone joins late.</p><div class="row"><button class="pri" data-act="start">Start the escape (40:00) &rarr;</button></div>`;
+ else if(S.phase==='end'&&S.bonus)h=`<h2>&#127942; Bonus round: ${BIDS.filter(b=>S.solved[b]).length} of 3 cracked${BIDS.every(b=>S.solved[b])?' with '+mmss(S.bonusLeft)+' left':''}</h2><div class="row">${BIDS.every(b=>S.solved[b])?'':'<button class="pri" data-act="revive">Give them +5 min and keep going</button>'}</div>`;
+ else if(S.phase==='end'&&S.solved.r9)h=`<h2>&#127881; Escaped with ${mmss(S.finalLeft)} left</h2><p>${solvedCount()} of 9 locks cracked, ${S.guesses.filter(g=>!g.ok).length} wrong guesses, ${Object.keys(S.hints).length} hints.</p><p>Time left in class? Start the bonus: 3 olympiad rooms (Frostbyte&rsquo;s Number, The Coin Machine, The Frozen Grid) with new split clues and a 20-minute clock.</p><div class="row"><button class="pri" data-act="bonus">&#127942; Start bonus round (20:00) &rarr;</button></div>`;
  else if(S.phase==='end')h=`<h2>${S.solved.r9?'&#127881; Escaped with '+mmss(S.finalLeft)+' left':'&#129482; Time ran out'}</h2><p>${solvedCount()} of 9 locks cracked, ${S.guesses.filter(g=>!g.ok).length} wrong guesses, ${Object.keys(S.hints).length} hints.</p><div class="row">${!S.solved.r9?'<button class="pri" data-act="revive">Give them +5 min and keep going</button>':''}</div>`;
+ else if(S.bonus)h=`<h2>&#127942; Bonus round in progress</h2><p>${BIDS.filter(b=>S.solved[b]).length} of 3 cracked &middot; &#128176; Bank $${S.bank} &middot; &#127903;&#65039; ${S.tokens} token${S.tokens===1?'':'s'} (tokens work on bonus rooms too)</p>`;
  else h=`<h2>Escape in progress</h2><p>${solvedCount()} of 9 cracked.${exitOpen()?' <b>The Exit Door is open.</b>':''} &middot; &#128176; Bank $${S.bank} &middot; &#127903;&#65039; ${S.tokens} token${S.tokens===1?'':'s'} unspent (next at $${(S.milestone+1)*B_STEP})</p>`;
  $('top').innerHTML=h;
- $('rooms').innerHTML=ROOMS.map(r=>{const hs=holders(r.id),s=S.solved[r.id],lk=r.id==='r9'&&!exitOpen();
+ $('rooms').innerHTML=ACT().map(r=>{const hs=holders(r.id),s=S.solved[r.id],lk=r.id==='r9'&&!exitOpen();
   return `<div class="room ${s?'solved':''} ${lk?'locked':''}"><h3>${r.icon} ${r.name}${s?' &#128275; '+esc(s.who):''}</h3><div class="small">${r.ask}</div>
    <div class="ans"><b>Answer: ${r.ans}</b><br>${r.why}</div>
    <ol class="clues" type="A">${r.clues.map((c,j)=>`<li>${c.includes('<svg')?'Figure '+(j+1)+' picture':c} <span class="small">(${hs[j][1].map(esc).join(', ')||'nobody'})</span></li>`).join('')}</ol>
@@ -284,13 +327,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  const a=b.dataset.act;
  if(a==='start'){S.phase='room';S.startedAt=Date.now();S.endAt=Date.now()+DUR;S.pausedLeft=null;feed('&#9201;&#65039; The escape has started!');push()}
  if(a==='cg'){const v=$('cg').value.trim(),id=$('cgroom').value;if(v&&id){guess(null,'Coach',id,v);$('cg').value=''}}
+ if(a==='bonus'&&S.solved.r9&&!S.bonus){S.bonus=true;S.phase='room';S.pausedLeft=null;S.endAt=Date.now()+BDUR;feed('&#127942; BONUS ROUND! 3 secret rooms, 20 minutes.');push()}
  if(a==='revive'){S.phase='room';S.pausedLeft=null;S.endAt=Date.now()+5*60000;feed('&#9201;&#65039; +5 minutes!');push()}});
 $('pausebtn').onclick=()=>{if(S.phase!=='room')return;if(S.pausedLeft==null){S.pausedLeft=left();S.endAt=null}else{S.endAt=Date.now()+S.pausedLeft;S.pausedLeft=null}push()};
 $('plus5').onclick=()=>{if(S.endAt)S.endAt+=5*60000;else S.pausedLeft=(S.pausedLeft==null?DUR:S.pausedLeft)+5*60000;push()};
 $('minus5').onclick=()=>{if(S.endAt)S.endAt-=5*60000;else if(S.pausedLeft!=null)S.pausedLeft-=5*60000;push()};
 $('openscreen').onclick=()=>{window.open(SCREEN,'escape_screen','width=1280,height=760');setTimeout(push,800)};
 $('soundbtn').onclick=()=>{S.sound=!S.sound;push()};
-$('reset').onclick=()=>{if(confirm('Reset the whole game? Players, guesses and the clock are cleared, and the puzzles get new numbers. The code stays the same.')){S=fresh(S.code);ROOMS=buildRooms(makeParams(S.seed));push()}};
+$('reset').onclick=()=>{if(confirm('Reset the whole game? Players, guesses and the clock are cleared, and the puzzles get new numbers. The code stays the same.')){S=fresh(S.code);ROOMS=buildRooms(makeParams(S.seed));BONUS=buildBonus(S.seed+7);push()}};
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cg')document.querySelector('[data-act=cg]').click()});
 const ME=Math.random().toString(36).slice(2),hostBC=('BroadcastChannel' in window)?new BroadcastChannel(KEY+'_host'):null;let dead=false;
 function retire(){if(dead)return;dead=true;clients.forEach(c=>{try{c.end(true)}catch(e){}});clients=[];
@@ -299,6 +343,6 @@ if(hostBC){hostBC.onmessage=e=>{if(e.data&&e.data.t==='takeover'&&e.data.id!==ME
 const _push=push;push=function(){if(dead)return;_push()};
 // 3) A game left over from an earlier test asks before continuing.
 if(S.phase!=='lobby'){const ago=S.startedAt?Math.round((Date.now()-S.startedAt)/60000):null;
- if(confirm('A game from earlier is still saved'+(ago!=null?' (started '+ago+' min ago)':'')+'.\n\nOK = start fresh (new puzzles, timer back to 40:00)\nCancel = keep playing the old game'))S=fresh(S.code),ROOMS=buildRooms(makeParams(S.seed))}
+ if(confirm('A game from earlier is still saved'+(ago!=null?' (started '+ago+' min ago)':'')+'.\n\nOK = start fresh (new puzzles, timer back to 40:00)\nCancel = keep playing the old game'))S=fresh(S.code),ROOMS=buildRooms(makeParams(S.seed)),BONUS=buildBonus(S.seed+7)}
 startRelay();push();
 </script></body></html>

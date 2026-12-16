@@ -132,8 +132,11 @@ function render(){$('wait').style.display='none';$('app').style.visibility='visi
  if(V.bank!=null){$('bankv').textContent='$'+V.bank;const prev=V.nextAt-100;$('bankbar').style.width=Math.max(0,Math.min(100,(V.bank-prev)))+'%';$('bankt').innerHTML='Next clue token at $'+V.nextAt+(V.powered?' &middot; &#9889; Exit powered':' &middot; Exit needs $'+V.goal)+' &middot; &#127903;&#65039; <b>'+V.tokens+'</b> to spend'}
  $('evidence').innerHTML=V.evidence.map(e=>`<div><span>${e[0]}</span><span>${e[1]}</span></div>`).join('')||'<div style="opacity:.6"><span>No rooms cracked yet</span><span></span></div>';
  $('feed').innerHTML=V.feed.slice().reverse().map(f=>`<div>${f}</div>`).join('');
- if(V.phase==='end'){$('end').className=V.escaped?'':'lost';$('end').style.display='flex';$('etitle').innerHTML=V.escaped?'&#127881; YOU ESCAPED! &#127881;':'&#129482; FROZEN!';
-  $('estats').innerHTML=V.escaped?`Time left: <b>${mmss(V.finalLeft)}</b> &middot; Wrong guesses: <b>${V.wrong}</b> &middot; Hints: <b>${V.hints}</b>`:`Frostbyte wins this time. You cracked <b>${V.solvedCount}</b> of 6 locks.`;
+ if(V.phase==='end'&&V.bonus){$('end').className='';$('end').style.display='flex';$('etitle').innerHTML=V.bonusDone===3?'&#127942; BONUS CLEARED! &#127942;':'&#127942; BONUS ROUND OVER';
+  $('estats').innerHTML=V.bonusDone===3?`All 3 bonus rooms with <b>${mmss(V.bonusLeft)}</b> to spare. Legendary.`:`You cracked <b>${V.bonusDone}</b> of 3 bonus rooms. Frostbyte is impressed.`;
+  $('ecrack').innerHTML=V.crackers.map(c=>`<span>&#128275; ${esc(c[0])}${c[1]>1?' &times;'+c[1]:''}</span>`).join('')}
+ else if(V.phase==='end'){$('end').className=V.escaped?'':'lost';$('end').style.display='flex';$('etitle').innerHTML=V.escaped?'&#127881; YOU ESCAPED! &#127881;':'&#129482; FROZEN!';
+  $('estats').innerHTML=V.escaped?`Time left: <b>${mmss(V.finalLeft)}</b> &middot; Wrong guesses: <b>${V.wrong}</b> &middot; Hints: <b>${V.hints}</b>`:`Frostbyte wins this time. You cracked <b>${V.solvedCount}</b> of 9 locks.`;
   $('ecrack').innerHTML=V.crackers.map(c=>`<span>&#128275; ${esc(c[0])}${c[1]>1?' &times;'+c[1]:''}</span>`).join('')}else $('end').style.display='none'}
 function onView(v){const o=V;V=v;render();if(!o)return;
  if(v.players.length>o.players.length&&v.phase==='lobby')sfx('join');
@@ -143,6 +146,7 @@ function onView(v){const o=V;V=v;render();if(!o)return;
  if(v.exitOpen&&!o.exitOpen)setTimeout(()=>{sfx('exit');flash('hint','&#128682; THE EXIT DOOR IS OPEN!','One last code...',2600)},2500);
  if(v.tokenT&&v.tokenT!==o.tokenT){sfx('unlock');flash('hint','&#127903;&#65039; CLUE TOKEN EARNED!','Bank hit $'+(v.nextAt-100)+'. Spend it on any room from your phone.',2200)}
  else if(v.hintT&&v.hintT!==o.hintT){sfx('hint');flash('hint','&#128161; HINT &minus;2:00','',1300)}
+ if(v.bonus&&!o.bonus){sfx('exit');flash('hint','&#127942; BONUS ROUND!','3 secret rooms. 20 minutes. Check your phones!',3000)}
  if(v.phase==='end'&&o.phase!=='end'){if(v.escaped){confetti();sfx('win')}else sfx('lose')}}
 try{const s=localStorage.getItem(KEY+'_view');if(s){V=JSON.parse(s);render()}}catch(e){}
 if('BroadcastChannel' in window)new BroadcastChannel(KEY).onmessage=e=>onView(e.data);
