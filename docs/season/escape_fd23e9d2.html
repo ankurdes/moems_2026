@@ -17,11 +17,12 @@ body:before{content:"";position:fixed;inset:0;background:repeating-linear-gradie
 #clock.paused{opacity:.5}
 @keyframes blink{50%{opacity:.55}}
 #main{display:grid;grid-template-columns:1fr 22%;gap:1.4vw;min-height:0}
-#map{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:1.1vw;min-height:0}
+#map{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr 1fr;gap:.8vw;min-height:0}
 .rc{position:relative;background:rgba(17,12,48,.85);border:2px solid rgba(232,121,249,.45);border-radius:16px;padding:1.2vh 1vw;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .rc .hd{font-size:1.25vw;font-weight:900;color:#f5d0fe}
 .rc .vis{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;font-size:.95vw;margin:.6vh 0}
-.rc .vis svg{max-height:15vh}
+.rc .vis svg{max-height:10vh}
+.rc .vis .eq{font-size:1.15vw}
 .rc .ask{font-size:1vw;font-weight:800;color:#fde68a}
 .rc .who{font-size:.8vw;opacity:.85;margin-top:.5vh;line-height:1.35}
 .rc .who b{color:#22d3ee}
@@ -83,9 +84,9 @@ svg{max-width:100%}
 <canvas id="snow"></canvas>
 <div id="wait">Waiting for the coach panel&hellip;</div>
 <div id="app" style="visibility:hidden">
-  <div id="top"><div><h1>&#10052;&#65039; ESCAPE THE FROZEN ARCADE</h1><div class="sub">5 ROOMS ARE OPEN. SPLIT UP, SHARE CLUES, GET OUT.</div></div><div id="codec"></div><div id="clock">40:00</div></div>
+  <div id="top"><div><h1>&#10052;&#65039; ESCAPE THE FROZEN ARCADE</h1><div class="sub">8 ROOMS. ONE BANK. SPLIT UP, SHARE CLUES, GET OUT.</div></div><div id="codec"></div><div id="clock">40:00</div></div>
   <div id="main">
-    <div id="lobby"><div style="flex:1"><div class="story">Frostbyte froze the arcade with the whole class inside. <b>5 rooms are open at once</b>, and the Exit Door opens when all 5 are cracked. <b>40 minutes.</b><br>Your phone has secret clues for a few rooms. Nobody has everything, so <b>unmute and team up!</b> Wrong guesses cost 20 seconds.</div>
+    <div id="lobby"><div style="flex:1"><div class="story">Frostbyte froze the arcade with the whole class inside. <b>8 rooms are open at once.</b> The Exit Door needs all 8 cracked <b>and</b> $200 in the Class Bank. <b>40 minutes.</b><br>Your phone has secret clues for a few rooms. Nobody has everything, so <b>unmute and team up!</b> Wrong guesses cost 20 seconds.</div>
       <div class="url" id="jurl"></div><div style="font-size:1.5vw;margin-top:1vh">Code</div><div class="code" id="jcode"></div><div id="plist"></div></div><div id="qr"></div></div>
     <div id="map"></div>
     <div id="side"><div class="panel" id="bankp"><h3>&#128176; CLASS BANK</h3><div id="bankv" style="font-size:2.4vw;font-weight:900;color:#fbbf24"></div><div style="height:1vh;background:#1e1b4b;border-radius:99px;overflow:hidden;margin:.6vh 0"><div id="bankbar" style="height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);width:0;transition:width .4s"></div></div><div id="bankt" style="font-size:.95vw"></div></div><div class="panel"><h3>EVIDENCE BOARD</h3><div id="evidence"></div></div><div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0"><h3>LOCK LOG</h3><div id="feed"></div></div></div>
@@ -126,9 +127,9 @@ function render(){$('wait').style.display='none';$('app').style.visibility='visi
  $('codec').innerHTML=lobby?'':'Join: '+esc(JOIN.replace(/^https?:\/\//,'').replace(/\.html$/,''))+'<br>code '+V.code;
  if(lobby&&qrFor!==link&&window.qrcode){const q=qrcode(0,'M');q.addData(link);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true});qrFor=link}
  $('plist').innerHTML=V.players.map(n=>`<span>${esc(n)}</span>`).join('')||'<span style="opacity:.6">Waiting for players&hellip;</span>';
- $('map').innerHTML=(V.rooms||[]).map(r=>{const cls=r.solved!=null?'solved':(r.locked?'locked':(r.id==='r6'?'exitopen':''));
-  return `<div class="rc ${cls}" data-ans="${r.solved!=null?'&#128275; '+esc(r.solvedPlain)+'\n'+esc(r.by||''):''}"><div class="hd">${r.icon} ${r.name}</div><div class="vis">${r.locked?'<div style="font-size:3vw">&#128274;</div>':r.visual}</div><div class="ask">${r.locked?'Opens when all 5 rooms are cracked':r.ask}</div>${r.hint?`<div class="hint">&#128161; ${r.hint}</div>`:''}${r.holders&&!r.locked?`<div class="who">${r.holders.map(h=>`<b>${h[0]}</b> ${h[1].length?h[1].map(esc).join(', '):'&ndash;'}`).join(' &middot; ')}</div>`:''}</div>`}).join('');
- if(V.bank!=null){$('bankv').textContent='$'+V.bank;const prev=V.nextAt-100;$('bankbar').style.width=Math.max(0,Math.min(100,(V.bank-prev)))+'%';$('bankt').innerHTML='Next clue token at $'+V.nextAt+' &middot; &#127903;&#65039; <b>'+V.tokens+'</b> to spend'}
+ $('map').innerHTML=(V.rooms||[]).map(r=>{const cls=r.solved!=null?'solved':(r.locked?'locked':(r.id==='r9'?'exitopen':''));
+  return `<div class="rc ${cls}" data-ans="${r.solved!=null?'&#128275; '+esc(r.solvedPlain)+'\n'+esc(r.by||''):''}"><div class="hd">${r.icon} ${r.name}</div><div class="vis">${r.locked?'<div style="font-size:3vw">&#128274;</div>':r.visual}</div><div class="ask">${r.locked?`Needs all 8 rooms (${V.mainDone}/8) + $${V.goal} bank ${V.powered?'&#9989;':'($'+V.bank+')'}`:r.ask}</div>${r.hint?`<div class="hint">&#128161; ${r.hint}</div>`:''}${r.holders&&!r.locked?`<div class="who">${r.holders.map(h=>`<b>${h[0]}</b> ${h[1].length?h[1].map(esc).join(', '):'&ndash;'}`).join(' &middot; ')}</div>`:''}</div>`}).join('');
+ if(V.bank!=null){$('bankv').textContent='$'+V.bank;const prev=V.nextAt-100;$('bankbar').style.width=Math.max(0,Math.min(100,(V.bank-prev)))+'%';$('bankt').innerHTML='Next clue token at $'+V.nextAt+(V.powered?' &middot; &#9889; Exit powered':' &middot; Exit needs $'+V.goal)+' &middot; &#127903;&#65039; <b>'+V.tokens+'</b> to spend'}
  $('evidence').innerHTML=V.evidence.map(e=>`<div><span>${e[0]}</span><span>${e[1]}</span></div>`).join('')||'<div style="opacity:.6"><span>No rooms cracked yet</span><span></span></div>';
  $('feed').innerHTML=V.feed.slice().reverse().map(f=>`<div>${f}</div>`).join('');
  if(V.phase==='end'){$('end').className=V.escaped?'':'lost';$('end').style.display='flex';$('etitle').innerHTML=V.escaped?'&#127881; YOU ESCAPED! &#127881;':'&#129482; FROZEN!';
@@ -138,7 +139,8 @@ function onView(v){const o=V;V=v;render();if(!o)return;
  if(v.players.length>o.players.length&&v.phase==='lobby')sfx('join');
  if(v.lastWrong&&(!o.lastWrong||v.lastWrong.t!==o.lastWrong.t)){sfx('alarm');document.body.classList.remove('alarm');void document.body.offsetWidth;document.body.classList.add('alarm');flash('bad','&#128680; ALARM! &minus;20s',esc(v.lastWrong.who)+' tried '+esc(v.lastWrong.v)+' on '+v.lastWrong.room,1500)}
  if(v.lastSolve&&(!o.lastSolve||v.lastSolve.t!==o.lastSolve.t)&&v.phase!=='end'){sfx('unlock');flash('ok','&#128275; '+v.lastSolve.room+' CRACKED!',esc(v.lastSolve.who)+' got it: <b>'+v.lastSolve.ans+'</b>',2400);
-  if(v.exitOpen&&!o.exitOpen)setTimeout(()=>{sfx('exit');flash('hint','&#128682; THE EXIT DOOR IS OPEN!','One last code...',2600)},2500)}
+}
+ if(v.exitOpen&&!o.exitOpen)setTimeout(()=>{sfx('exit');flash('hint','&#128682; THE EXIT DOOR IS OPEN!','One last code...',2600)},2500);
  if(v.tokenT&&v.tokenT!==o.tokenT){sfx('unlock');flash('hint','&#127903;&#65039; CLUE TOKEN EARNED!','Bank hit $'+(v.nextAt-100)+'. Spend it on any room from your phone.',2200)}
  else if(v.hintT&&v.hintT!==o.hintT){sfx('hint');flash('hint','&#128161; HINT &minus;2:00','',1300)}
  if(v.phase==='end'&&o.phase!=='end'){if(v.escaped){confetti();sfx('win')}else sfx('lose')}}

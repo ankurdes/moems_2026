@@ -20,7 +20,7 @@ button:disabled{opacity:.5}
 .clock{font-family:"Courier New",monospace;color:#22d3ee;font-size:20px}
 .clock.low{color:#f43f5e}
 .tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}
-.tab{flex:1;min-width:52px;margin:0;padding:8px 4px;font-size:22px;background:#1e1b4b;box-shadow:0 4px 0 #0f0a2e;border:2px solid transparent;position:relative}
+.tab{flex:none;width:46px;margin:0;padding:8px 2px;font-size:20px;background:#1e1b4b;box-shadow:0 4px 0 #0f0a2e;border:2px solid transparent;position:relative}
 .tab.sel{border-color:#f0abfc;background:#3b0764}
 .tab.done{background:#14532d;box-shadow:0 4px 0 #052e16}
 .tab .dot{position:absolute;top:3px;right:5px;width:9px;height:9px;border-radius:50%;background:#22d3ee;box-shadow:0 0 6px #22d3ee}
@@ -114,7 +114,7 @@ function render(){$('me').textContent=V.name;let h='',tabs='';
    else h+=`<div class="clue" style="font-size:19px"><b>QUICK PROBLEM</b>${V.q||''}</div><input id="bankin" inputmode="decimal" placeholder="Your answer" autocomplete="off" maxlength="12"><button id="bankbtn">CASH IN &#128176;</button>`;
    h+=lastB;
    if(V.tokens>0){const opts=V.rooms.filter(x=>!x.locked&&x.solved==null&&!x.hint);h+=`<div class="hint">&#127903;&#65039; <b>${V.tokens} clue token${V.tokens>1?'s':''}!</b> Tell your team, then spend one to reveal a room's hint:${opts.map(x=>`<button data-tok="${x.id}" style="margin-top:8px;padding:10px;font-size:16px;background:#b45309;box-shadow:0 4px 0 #78350f">${x.icon} ${x.name}</button>`).join('')||'<br>No rooms need a hint right now.'}</div>`}}
-  else if(r.locked)h=`<h2>${r.icon} ${r.name}</h2><div class="noclue">&#128274; Opens when all 5 rooms are cracked.</div>`;
+  else if(r.locked)h=`<h2>${r.icon} ${r.name}</h2><div class="noclue">&#128274; Needs all 8 rooms cracked (${V.mainDone}/8) and $${V.goal} in the Class Bank (${V.powered?'&#9989; powered':'$'+V.bank+' so far'}).</div>`;
   else{h=`<h2>${r.icon} ${r.name}</h2><div class="story">${r.story}</div><div class="vis">${r.visual}</div><div class="ask">${r.ask}</div>`;
    h+=r.clues.length?r.clues.map(c=>`<div class="clue"><b>YOUR SECRET CLUE ${c[0]}</b>${c[1]}</div>`).join('')+'<div class="say">&#128227; Find who has the other clues for this room and share!</div>'
      :`<div class="noclue">You have no clues for this room. The big screen shows who does.${r.holders?'<br>'+r.holders:''}</div>`;

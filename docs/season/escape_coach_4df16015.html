@@ -57,7 +57,7 @@ input[type=text],select{font:inherit;padding:6px 8px;border:1px solid #cbd5e1;bo
   <div class="card"><h2>Guess log</h2><div id="glog" class="small">No guesses yet.</div></div>
   <div class="card"><h2>Run sheet (50 min)</h2>
    <table class="run"><tr><td>0&ndash;5</td><td><b>Lobby.</b> Kids join with the link, code or QR on the big screen. Read the story out loud.</td></tr>
-   <tr><td>5&ndash;45</td><td><b>Escape!</b> 40-minute clock. 5 rooms open at once. Each kid holds clue cards for a few rooms, and the big screen shows who holds each clue. Kids team up across rooms by talking. Wrong guesses cost 20 seconds and lock that kid out for 8 seconds. When all 5 rooms are cracked, the Exit Door opens and uses answers from every room.</td></tr>
+   <tr><td>5&ndash;45</td><td><b>Escape!</b> 40-minute clock. 8 rooms open at once, plus the Class Bank. Each kid holds clue cards for a few rooms, and the big screen shows who holds each clue. Kids team up across rooms by talking. Wrong guesses cost 20 seconds and lock that kid out for 8 seconds. The Exit Door opens when all 8 rooms are cracked AND the bank reaches $200, so some kids need to keep cashing in.</td></tr>
    <tr><td>45&ndash;50</td><td><b>Escaped screen.</b> Walk through whichever room they found hardest.</td></tr></table>
    <p class="small"><b>New numbers every game:</b> the puzzles are generated when you open this page or click Reset, so answers can't be shared or looked up. The answers shown here always match the current game.</p>
    <p class="small"><b>Bank:</b> every phone has a &#128176; tab with quick math problems (a new one each time). Right +$20, wrong &minus;$10. Every $100 the class earns a clue token, which any kid can spend to reveal a room&rsquo;s hint with no time penalty.</p>
@@ -74,10 +74,18 @@ const NUMW=['ZERO','ONE','TWO','THREE','FOUR'];
 function rng(seed){return ()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
 function makeParams(seed){const r=rng(seed),ri=(a,b)=>a+Math.floor(r()*(b-a+1)),pick=a=>a[Math.floor(r()*a.length)];
  let f;for(;;){const a=ri(2,6),b=ri(2,7),x=ri(2,6),y=ri(2,8),z=ri(3,9);f={P:a*x,Q:a*y,R:b*x,S:b*z,ans:a*z};if(a!==b&&x!==z&&x!==y&&new Set([f.P,f.Q,f.R,f.S,f.ans]).size===5)break}
- const e={T:ri(6,15),S:ri(2,9),B:ri(2,6)};e.ans=e.B+e.T*e.S;e.trap=(e.B+e.T)*e.S;
+ let e;do{const T=ri(6,12),S=ri(2,T-1),B=ri(2,6),G=B*ri(2,9);e={T,S,B,G,ans:G+T*S-B*B,trap:((G+T)*S-B)**2}}while(e.ans<5);
  const sh=pick([['pentagon',5],['hexagon',6],['heptagon',7],['octagon',8]]);const word=pick(['GLITCH','FROZEN','PIXELS','ARCADE','SNOWMAN','JOYSTICK']);
  const m=pick([8,9,11,12]);const perm=[1,2,3,4];for(let i=3;i>0;i--){const j=Math.floor(r()*(i+1));[perm[i],perm[j]]=[perm[j],perm[i]]}
- return {f,e,sh,word,m,perm}}
+ const crt=ri(10,104);
+ const tr=pick([[3,4,5],[5,12,13],[8,15,17],[6,8,10],[7,24,25],[9,12,15],[12,16,20],[20,21,29]]);const sw=r()<.5;const E=sw?tr[1]:tr[0],NN=sw?tr[0]:tr[1];
+ const south=ri(2,9),east1=ri(1,E-1);const walk={E,NN,hyp:tr[2],moves:[['NORTH',NN+south],['EAST',east1],['SOUTH',south],['EAST',E-east1]]};
+ for(let i=3;i>0;i--){const j=Math.floor(r()*(i+1));[walk.moves[i],walk.moves[j]]=[walk.moves[j],walk.moves[i]]}
+ const Fs=[['odd',[1,3,5,7,9]],['a prime number',[2,3,5,7]],['greater than 5',[6,7,8,9]],['a perfect square (1, 4 or 9)',[1,4,9]]];
+ const Ms=[['0 or 1',[0,1]],['a multiple of 3 (0, 3, 6 or 9)',[0,3,6,9]],['less than 4',[0,1,2,3]],['even',[0,2,4,6,8]]];
+ const Ls=[['even',[0,2,4,6,8]],['odd',[1,3,5,7,9]],['a multiple of 4 (0, 4 or 8)',[0,4,8]],['greater than 6',[7,8,9]]];
+ const lk={F:pick(Fs),M:pick(Ms),L:pick(Ls)};let cnt=0;lk.F[1].forEach(a=>lk.M[1].forEach(b=>lk.L[1].forEach(c=>{if(a!==b&&b!==c&&a!==c)cnt++})));lk.cnt=cnt;
+ return {f,e,sh,word,m,perm,crt,walk,lk}}
 function polySVG(n){const p=[];for(let i=0;i<n;i++){const a=-Math.PI/2+2*Math.PI*i/n;p.push((60+50*Math.cos(a)).toFixed(1)+','+(60+50*Math.sin(a)).toFixed(1))}
  return `<svg viewBox="0 0 120 120" style="width:5em"><polygon points="${p.join(' ')}" fill="#052e16" stroke="#4ade80" stroke-width="4"/></svg>`}
 function stair(n,u=30){const E=new Set();for(let row=0;row<n;row++)for(let col=0;col<n-row;col++){const x=col,y=row;[[x,y,x+1,y],[x,y+1,x+1,y+1],[x,y,x,y+1],[x+1,y,x+1,y+1]].forEach(e=>E.add(e.join(',')))}
@@ -88,33 +96,42 @@ const FLOOR='<svg viewBox="0 0 440 230" style="max-width:520px;width:100%"><rect
 const KEYPAD='<svg viewBox="0 0 200 120" style="width:10em"><rect x="5" y="5" width="190" height="110" rx="14" fill="#111827" stroke="#22d3ee" stroke-width="4"/>'+[0,1,2].map(i=>`<rect x="${22+i*58}" y="30" width="44" height="60" rx="8" fill="#0f172a" stroke="#22d3ee" stroke-width="3"/><text x="${44+i*58}" y="72" fill="#22d3ee" font-size="30" font-weight="900" text-anchor="middle">?</text>`).join('')+'</svg>';
 const EQ=s=>`<div class="eq">${s}</div>`;
 function quickQ(){const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)],g=(a,b)=>b?g(b,a%b):a;
- const T=[()=>{const p=pick([10,15,20,25,30,40,60,75]),b=ri(2,12)*20;return [`What is ${p}% of ${b}?`,p*b/100]},
-  ()=>{const k=ri(5,10);return [`What is 2<sup>${k}</sup>?`,2**k]},
-  ()=>{const a=ri(2,9),x=ri(2,15),b=ri(1,30);return [`Solve: ${a}x + ${b} = ${a*x+b}. What is x?`,x]},
-  ()=>{let a,b;do{a=ri(2,12)*ri(2,6);b=ri(2,12)*ri(2,6)}while(a===b||g(a,b)===1);return [`What is the greatest common factor of ${a} and ${b}?`,g(a,b)]},
-  ()=>{const a=ri(3,9),b=ri(4,12);return a===b?null:[`What is the least common multiple of ${a} and ${b}?`,a*b/g(a,b)]},
-  ()=>{const a=ri(2,20),b=ri(2,9),c=ri(2,9),d=ri(1,10);return [`${a} + ${b} &times; ${c} &minus; ${d} = ?`,a+b*c-d]},
-  ()=>{const m=ri(8,20),xs=[ri(1,25),ri(1,25),ri(1,25)],last=4*m-xs[0]-xs[1]-xs[2];return last<1?null:[`The mean of ${xs.join(', ')} and one more number is ${m}. What is the missing number?`,last]},
-  ()=>{const b=ri(2,12)*2,h=ri(3,15);return [`A triangle has base ${b} and height ${h}. What is its area?`,b*h/2]},
-  ()=>{const d=pick([3,4,5,6,8]),n=ri(1,d-1),k=ri(2,12);return [`What is ${n}/${d} of ${d*k}?`,n*k]},
-  ()=>{const n=ri(5,40);return [`Three consecutive whole numbers add up to ${3*n}. What is the biggest one?`,n+1]},
-  ()=>{const a=ri(4,15),b=ri(1,a-1);return [`What is ${a}<sup>2</sup> &minus; ${b}<sup>2</sup>?`,a*a-b*b]},
-  ()=>{const q=ri(3,12);return [`A square has a perimeter of ${4*q}. What is its area?`,q*q]}];
+ const nf=n=>{let c=0;for(let i=1;i<=n;i++)if(n%i===0)c++;return c},fact=n=>n<2?1:n*fact(n-1);
+ const T=[
+  ()=>{const n=pick([12,18,20,24,28,30,36,40,42,45,48,50,60,72,80,84,90,96,100,108,120,144,180]);return [`How many positive whole numbers divide ${n} exactly?`,nf(n)]},
+  ()=>{const a=pick([2,3,7,8,9,13,17]),k=ri(20,99);let u=1;for(let i=0;i<k;i++)u=u*a%10;return [`What is the units digit of ${a}<sup>${k}</sup>?`,u]},
+  ()=>{const n=ri(25,130);let z=0;for(let i=5;i<=n;i*=5)z+=Math.floor(n/i);return [`How many zeros are at the end of ${n}! (that is ${n} &times; ${n-1} &times; &hellip; &times; 1)?`,z]},
+  ()=>{const w=pick(['LEVEL','BANANA','TOFFEE','ARCADE','PIXEL','COOKIE','MOEMS','GLITCH','PEPPER','SNOWMAN']);const c={};[...w].forEach(x=>c[x]=(c[x]||0)+1);
+   let d=1;Object.values(c).forEach(k=>d*=fact(k));return [`How many different ways can you arrange all the letters of ${w}?`,fact(w.length)/d]},
+  ()=>{const [v1,v2]=pick([[20,30],[30,60],[40,60],[12,24],[15,30],[36,45],[10,15],[45,90],[60,90],[30,45]]);return [`You drive to a town at ${v1} mph and straight back at ${v2} mph. What is your average speed for the whole trip, in mph?`,2*v1*v2/(v1+v2)]},
+  ()=>{const n=ri(7,20);return [`How many diagonals does a polygon with ${n} sides have?`,n*(n-3)/2]},
+  ()=>{const a=ri(2,15),d=ri(2,9),n=ri(10,25);return [`What is the sum of the first ${n} terms of ${a}, ${a+d}, ${a+2*d}, &hellip;?`,n*(2*a+(n-1)*d)/2]},
+  ()=>{let gg,x,y;do{gg=ri(2,9);x=ri(2,9);y=ri(2,9)}while(x===y||g(x,y)!==1);return [`Two numbers have a GCF of ${gg} and an LCM of ${gg*x*y}. One of them is ${gg*x}. What is the other?`,gg*y]},
+  ()=>{const k=pick([3,4,6,7,8,9,11,12,13]),A=ri(10,99),B=ri(200,999);let c=0;for(let i=A;i<=B;i++)if(i%k===0)c++;return [`How many multiples of ${k} are there from ${A} to ${B}, including both?`,c]},
+  ()=>{const n=ri(4,9),m=ri(10,40);return [`The average of ${n} numbers is ${m}. When one more number is added, the average becomes ${m+1}. What number was added?`,m+n+1]},
+  ()=>{const n=ri(5,20),k=ri(4,7);const st=2*n+1;let sum=0;for(let i=0;i<k;i++)sum+=st+2*i;return [`${k} consecutive odd numbers add up to ${sum}. What is the largest?`,st+2*(k-1)]},
+  ()=>{const [a,b,c]=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25],[20,21,29],[9,40,41]]),k=ri(1,4);return [`A right triangle has legs ${a*k} and ${b*k}. What is its perimeter?`,(a+b+c)*k]},
+  ()=>{const p=pick([200,400,500,800,1000,1200,1600,2000]),[u,dn]=pick([[25,20],[50,20],[20,25],[10,10],[50,50],[25,40],[60,25]]);const f=p*(100+u)*(100-dn)/10000;return Number.isInteger(f)?[`A $${p} game goes up ${u}%, then the new price drops ${dn}%. What is the final price in dollars?`,f]:null},
+  ()=>{const n=ri(6,15);return [`What is the sum of the interior angles of a ${n}-sided polygon, in degrees?`,(n-2)*180]},
+  ()=>{const a=ri(3,9),b=ri(a+1,12);return [`What is ${b}<sup>2</sup> &minus; ${a}<sup>2</sup> &minus; (${b} &minus; ${a})<sup>2</sup>?`,b*b-a*a-(b-a)**2]},
+  ()=>{const x=ri(2,9),y=ri(2,9);return [`If x + y = ${x+y} and xy = ${x*y}, what is x<sup>2</sup> + y<sup>2</sup>?`,x*x+y*y]}];
  for(;;){const q=pick(T)();if(q&&q[1]>0&&Number.isInteger(q[1]))return {text:q[0],ans:q[1]}}}
-function buildRooms(P){const {f,e,sh,word,m,perm}=P;const n=sh[1],d=n*(n-3)/2;
+function buildRooms(P){const {f,e,sh,word,m,perm,crt,walk,lk}=P;const n=sh[1],d=n*(n-3)/2;
  const enc=[...word].map(c=>String.fromCharCode((c.charCodeAt(0)-65+d)%26+65)).join(' ');
- const honest=perm.indexOf(3)+1,mAns=m*m+3*m,code=(f.ans+e.ans)*honest+mAns;
+ const honest=perm.indexOf(3)+1,mAns=m*m+3*m,code=(crt+f.ans)*honest+lk.cnt+walk.hyp;
  return [
  {id:'r1',icon:'&#128506;&#65039;',name:'The Floor Plan',story:'The arcade map is split into rectangular rooms. Frostbyte is hiding in the Boss Room.',ask:'What is the area of the Boss Room?',visual:FLOOR,
   clues:[`Room P has an area of ${f.P} m&sup2;.`,`Room Q has an area of ${f.Q} m&sup2;.`,`Room R has an area of ${f.R} m&sup2;.`,`Room S has an area of ${f.S} m&sup2;.`],
   acc:[f.ans+'',f.ans+'M2',f.ans+'M'],ans:f.ans+' m&sup2;',num:f.ans,
   why:`P and R have the same width, so the top row is P &divide; R as tall as the bottom row. Boss Room = S &times; P &divide; R = ${f.S} &times; ${f.P} &divide; ${f.R} = ${f.ans}. Room Q is a red herring.`,
   hint:'P and R have the same width, so P : R tells you how the two row heights compare. The Boss Room and S have the same width too.'},
- {id:'r2',icon:'&#127920;',name:'The Emoji Slot Machine',story:'The slot machine only pays out if you crack its emoji code.',ask:'What is the value of the last line?',visual:EQ('&#128276; + &#127876; &times; &#11088; = <b style="color:#fbbf24">?</b>'),
-  clues:[EQ(`&#127876; + &#127876; + &#127876; = ${3*e.T}`),EQ(`&#127876; + &#11088; + &#11088; = ${e.T+2*e.S}`),EQ(`&#11088; + &#128276; &times; &#128276; = ${e.S+e.B*e.B}`),'The machine follows the real rules of math, exactly like a scientific calculator.'],
+ {id:'r2',icon:'&#127920;',name:'The Emoji Slot Machine',story:'The slot machine only pays out if you crack its emoji code.',ask:'What is the value of the last line?',
+  visual:EQ('&#127873; + &#127876; &times; &#11088; &minus; &#128276;<sup>2</sup> = <b style="color:#fbbf24">?</b>'),
+  clues:[EQ(`&#127876; + &#127876; + &#127876; = ${3*e.T}`),EQ(`&#127876; &minus; &#11088; = ${e.T-e.S}`),EQ(`&#11088; &times; &#128276; = ${e.S*e.B}`),EQ(`&#127873; &divide; &#128276; = ${e.G/e.B}`),
+   'The machine follows the real rules of math: exponents first, then &times; and &divide;, then + and &minus;.'],
   acc:[e.ans+''],ans:e.ans+'',num:e.ans,
-  why:`&#127876; = ${e.T}, &#11088; = ${e.S}, &#128276; = ${e.B}. Last line: ${e.B} + ${e.T} &times; ${e.S} = ${e.ans}. Multiply before adding (left to right gives ${e.trap}).`,
-  hint:'Solve the tree, then the star, then the bell. Do &times; before +.'},
+  why:`&#127876; = ${e.T}, &#11088; = ${e.S}, &#128276; = ${e.B}, &#127873; = ${e.G}. Last line: ${e.G} + ${e.T} &times; ${e.S} &minus; ${e.B}<sup>2</sup> = ${e.G} + ${e.T*e.S} &minus; ${e.B*e.B} = ${e.ans}.`,
+  hint:'Tree first, then star, then bell, then gift. In the last line do the square, then the &times;, then add and subtract left to right.'},
  {id:'r3',icon:'&#128126;',name:'The Glitched Cabinet',story:'A cabinet flashes a scrambled word next to a strange shape.',ask:'What is the secret word?',visual:`<div style="display:flex;gap:.8em;align-items:center;justify-content:center;flex-wrap:wrap">${polySVG(n)}<div class="crt">${enc}</div></div>`,
   clues:['Every letter was shifted FORWARD in the alphabet by the same amount.','The shift equals the number of diagonals in the shape on the screen.','Shifting back from A wraps around to Z, then Y, and so on.',`The answer is a ${word.length}-letter word.`],
   acc:[word],ans:word,num:null,
@@ -132,13 +149,32 @@ function buildRooms(P){const {f,e,sh,word,m,perm}=P;const n=sh[1],d=n*(n-3)/2;
   acc:[honest+'','ROBOT'+honest,NUMW[honest],'ROBOT'+NUMW[honest]],ans:'Robot '+honest,num:honest,
   why:`At most one can be telling the truth, since they all disagree. If all four lied, the robot saying FOUR would be right, which is impossible. So exactly 1 is honest and 3 are lying: Robot ${honest}, who says THREE.`,
   hint:'They all disagree, so at most one is telling the truth. Could all four be lying?'},
- {id:'r6',icon:'&#128682;',name:'The Exit Door',story:'The way out! Its keypad needs a 3-digit code built from every room you cracked.',ask:'What is the 3-digit exit code?',visual:KEYPAD,
-  clues:['Add the Boss Room area and the Emoji Slot Machine answer.','Multiply that by the honest robot&rsquo;s number.',`Then add the number of matchsticks in Figure ${m}.`,'The result is your 3-digit exit code.'],
+ {id:'r6',icon:'&#128272;',name:'The Token Vault',story:'The prize vault holds a secret number of tokens. Frostbyte left clues about how they split into groups.',ask:'How many tokens are in the vault?',
+  visual:'<svg viewBox="0 0 160 120" style="width:9em"><rect x="10" y="8" width="140" height="104" rx="12" fill="#1e1b4b" stroke="#fbbf24" stroke-width="5"/><circle cx="80" cy="60" r="30" fill="none" stroke="#fbbf24" stroke-width="5"/><g stroke="#fbbf24" stroke-width="5"><line x1="80" y1="30" x2="80" y2="90"/><line x1="50" y1="60" x2="110" y2="60"/></g><text x="80" y="108" fill="#fde68a" font-size="12" font-weight="800" text-anchor="middle">? TOKENS</text></svg>',
+  clues:[3,5,7].map(k=>{const rm=crt%k;return `Split into groups of ${k}, ${rm===0?'nothing is':rm+' token'+(rm>1?'s are':' is')} left over.`}).concat(['The vault holds between 1 and 105 tokens.']),
+  acc:[crt+''],ans:crt+'',num:crt,
+  why:`${crt} &divide; 3 leaves ${crt%3}, &divide; 5 leaves ${crt%5}, &divide; 7 leaves ${crt%7}. Since 3 &times; 5 &times; 7 = 105, only one number from 1 to 105 fits all three.`,
+  hint:'List the numbers that fit the groups-of-7 clue (they go up by 7). Test each one against the 5 clue, then the 3 clue.'},
+ {id:'r7',icon:'&#129517;',name:'The Treasure Walk',story:'Frostbyte buried the arcade jackpot. Each of you has part of the walking directions from the start.',ask:'How many steps away is the treasure from the start, in a straight line?',
+  visual:'<svg viewBox="0 0 170 120" style="width:9em"><rect x="5" y="5" width="160" height="110" rx="10" fill="#3f2a14" stroke="#d6a35c" stroke-width="4"/><text x="30" y="95" fill="#4ade80" font-size="20" font-weight="900">S</text><text x="125" y="40" fill="#f43f5e" font-size="26" font-weight="900">X</text><path d="M40 88 Q80 40 120 34" stroke="#fde68a" stroke-width="3" stroke-dasharray="6 6" fill="none"/><text x="150" y="24" fill="#fde68a" font-size="12" font-weight="800" text-anchor="middle">N&#8593;</text></svg>',
+  clues:walk.moves.map(mv=>`One part of the walk: ${mv[1]} steps ${mv[0]}.`).concat(['The walk has exactly four parts, done in any order. The treasure is where the walk ends.']),
+  acc:[walk.hyp+''],ans:walk.hyp+' steps',num:walk.hyp,
+  why:`Altogether the walk goes ${walk.E} east and ${walk.NN} north (north minus south). The straight line is the hypotenuse: &radic;(${walk.E}&sup2; + ${walk.NN}&sup2;) = ${walk.hyp}.`,
+  hint:'Add up all the east steps, and do north minus south. Then you have a right triangle. Use Pythagoras.'},
+ {id:'r8',icon:'&#128452;&#65039;',name:'The Locker Codes',story:'The prize lockers use 3-digit codes. Frostbyte only uses codes that follow ALL of his rules.',ask:'How many different codes follow all the rules?',
+  visual:'<svg viewBox="0 0 170 120" style="width:9em"><rect x="5" y="5" width="160" height="110" rx="8" fill="#334155" stroke="#94a3b8" stroke-width="4"/>'+[0,1,2].map(i=>`<rect x="${22+i*46}" y="35" width="36" height="50" rx="6" fill="#0f172a" stroke="#22d3ee" stroke-width="3"/><text x="${40+i*46}" y="70" fill="#22d3ee" font-size="26" font-weight="900" text-anchor="middle">?</text>`).join('')+'</svg>',
+  clues:[`The first digit is ${lk.F[0]}.`,`The middle digit is ${lk.M[0]}.`,`The last digit is ${lk.L[0]}.`,'All three digits are different from each other.'],
+  acc:[lk.cnt+''],ans:lk.cnt+'',num:lk.cnt,
+  why:`First digit ${lk.F[0]}: ${lk.F[1].join(', ')}. Middle ${lk.M[0]}: ${lk.M[1].join(', ')}. Last ${lk.L[0]}: ${lk.L[1].join(', ')}. Go through each first digit and count the middle/last choices that are still different. Total: ${lk.cnt}.`,
+  hint:'Pick a first digit. Count how many middle digits are allowed, and for each, how many last digits. Repeat for each first digit and add.'},
+ {id:'r9',icon:'&#128682;',name:'The Exit Door',story:'The way out! It needs a code built from your answers, and power from the Class Bank.',ask:'What is the exit code?',
+  visual:'<svg viewBox="0 0 120 130" style="width:6em"><rect x="20" y="8" width="80" height="116" rx="6" fill="#422006" stroke="#fbbf24" stroke-width="5"/><circle cx="84" cy="70" r="6" fill="#fbbf24"/><text x="60" y="50" fill="#fde68a" font-size="16" font-weight="900" text-anchor="middle">EXIT</text></svg>',
+  clues:['Add the Token Vault number and the Boss Room area.','Multiply that by the honest robot&rsquo;s number.','Add the number of Locker Codes.','Add the Treasure Walk distance. The result is the exit code.'],
   acc:[code+''],ans:code+'',num:code,
-  why:`(${f.ans} + ${e.ans}) &times; ${honest} + ${mAns} = ${code}.`,
+  why:`(${crt} + ${f.ans}) &times; ${honest} + ${lk.cnt} + ${walk.hyp} = ${code}.`,
   hint:'The Evidence board on the big screen has all your answers. Brackets first!'}]}
 
-const L='ABCDEF',DUR=40*60000,PEN=20000,HINTPEN=120000,MAIN=['r1','r2','r3','r4','r5'],B_RIGHT=20,B_WRONG=10,B_STEP=100;
+const L='ABCDEF',DUR=40*60000,PEN=20000,HINTPEN=120000,MAIN=['r1','r2','r3','r4','r5','r6','r7','r8'],B_GOAL=200,B_RIGHT=20,B_WRONG=10,B_STEP=100;
 const JOIN=new URL('../escape.html',location.href).href;
 const newCode=()=>String(Math.floor(1000+Math.random()*9000));
 const fresh=code=>({code:code||newCode(),seed:(Math.random()*4294967296)>>>0,phase:'lobby',endAt:null,pausedLeft:null,solved:{},hints:{},players:{},banned:{},guesses:[],feed:[],sound:true,finalLeft:0,lastWrong:null,lastSolve:null,hintT:0,bank:0,milestone:0,tokens:0,q:{},tokenT:0});
@@ -148,30 +184,32 @@ const bc=('BroadcastChannel' in window)?new BroadcastChannel(KEY):null;const $=i
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
 const norm=v=>String(v).toUpperCase().replace(/[^A-Z0-9]/g,'');
+const numIn=v=>{const m=String(v).replace(/,/g,'').match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):NaN};
 function mmss(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function pids(){return Object.keys(S.players).filter(c=>!S.banned[c])}
 function left(){return S.pausedLeft!=null?S.pausedLeft:(S.endAt?S.endAt-Date.now():DUR)}
 function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
-const exitOpen=()=>MAIN.every(id=>S.solved[id]);
-function isOpen(id){return S.phase==='room'&&!S.solved[id]&&(id==='r6'?exitOpen():true)}
+const exitOpen=()=>MAIN.every(id=>S.solved[id])&&!!S.powered;
+function checkExit(){if(!S.exitAnn&&exitOpen()){S.exitAnn=true;feed('&#128682; The Exit Door is open!')}}
+function isOpen(id){return S.phase==='room'&&!S.solved[id]&&(id==='r9'?exitOpen():true)}
 // Clue cards for the 5 main rooms are shuffled and handed out round-robin, so each kid gets cards from several rooms.
 function dealMain(){const ids=pids().slice().sort((a,b)=>hash(a+S.seed)-hash(b+S.seed)),N=ids.length,out={};ids.forEach(c=>out[c]=[]);if(!N)return out;
  const cards=[];MAIN.forEach(id=>RID(id).clues.forEach((x,j)=>cards.push(id+'|'+j)));cards.sort((a,b)=>hash(a+':'+S.seed)-hash(b+':'+S.seed));
  const slots=Math.max(cards.length,2*N);for(let s=0;s<slots;s++){const c=ids[s%N],k=cards[s%cards.length];if(!out[c].includes(k))out[c].push(k)}return out}
 function dealExit(){const ids=pids().slice().sort((a,b)=>hash(a+'x'+S.seed)-hash(b+'x'+S.seed)),N=ids.length,K=4,out={};
- ids.forEach((c,i)=>{out[c]=(N<=K?[0,1,2,3].filter(j=>j%N===i):[i%K]).map(j=>'r6|'+j)});return out}
+ ids.forEach((c,i)=>{out[c]=(N<=K?[0,1,2,3].filter(j=>j%N===i):[i%K]).map(j=>'r9|'+j)});return out}
 function cardsOf(cid){const a=dealMain()[cid]||[],b=exitOpen()?(dealExit()[cid]||[]):[];return a.concat(b)}
-function holders(id){const D=id==='r6'?dealExit():dealMain(),ids=pids();return RID(id).clues.map((x,j)=>[L[j],ids.filter(c=>(D[c]||[]).includes(id+'|'+j)).map(c=>S.players[c].name)])}
+function holders(id){const D=id==='r9'?dealExit():dealMain(),ids=pids();return RID(id).clues.map((x,j)=>[L[j],ids.filter(c=>(D[c]||[]).includes(id+'|'+j)).map(c=>S.players[c].name)])}
 function solvedCount(){return ROOMS.filter(r=>S.solved[r.id]).length}
-function roomPublic(r){const s=S.solved[r.id];return {id:r.id,icon:r.icon,name:r.name,story:r.story,visual:r.visual,ask:r.ask,locked:r.id==='r6'&&!exitOpen(),solved:s?r.ans:null,solvedPlain:s?plain(r.ans):null,by:s?s.who:'',hint:S.hints[r.id]?r.hint:''}}
+function roomPublic(r){const s=S.solved[r.id];return {id:r.id,icon:r.icon,name:r.name,story:r.story,visual:r.visual,ask:r.ask,locked:r.id==='r9'&&!exitOpen(),solved:s?r.ans:null,solvedPlain:s?plain(r.ans):null,by:s?s.who:'',hint:S.hints[r.id]?r.hint:''}}
 function screenView(){const ids=pids();
  const v={code:S.code,phase:S.phase,players:ids.map(c=>S.players[c].name),solvedCount:solvedCount(),endAt:S.endAt,pausedLeft:S.pausedLeft,sound:S.sound,feed:S.feed.slice(-10),exitOpen:exitOpen(),
-  evidence:ROOMS.filter(r=>S.solved[r.id]).map(r=>[r.icon+' '+r.name.replace('The ',''),r.ans]),lastWrong:S.lastWrong,lastSolve:S.lastSolve,hintT:S.hintT,escaped:S.phase==='end'&&!!S.solved.r6,finalLeft:S.finalLeft,
-  wrong:S.guesses.filter(g=>!g.ok).length,hints:Object.keys(S.hints).length,bank:S.bank,tokens:S.tokens,nextAt:(S.milestone+1)*B_STEP,tokenT:S.tokenT};
+  evidence:ROOMS.filter(r=>S.solved[r.id]).map(r=>[r.icon+' '+r.name.replace('The ',''),r.ans]),lastWrong:S.lastWrong,lastSolve:S.lastSolve,hintT:S.hintT,escaped:S.phase==='end'&&!!S.solved.r9,finalLeft:S.finalLeft,
+  wrong:S.guesses.filter(g=>!g.ok).length,hints:Object.keys(S.hints).length,bank:S.bank,tokens:S.tokens,nextAt:(S.milestone+1)*B_STEP,tokenT:S.tokenT,powered:!!S.powered,goal:B_GOAL,mainDone:MAIN.filter(id=>S.solved[id]).length};
  const cr={};ROOMS.forEach(r=>{const s=S.solved[r.id];if(s&&s.who&&s.who!=='Coach')cr[s.who]=(cr[s.who]||0)+1});v.crackers=Object.entries(cr).sort((a,b)=>b[1]-a[1]);
  if(S.phase!=='lobby')v.rooms=ROOMS.map(r=>Object.assign(roomPublic(r),{holders:holders(r.id)}));
  return v}
-function playerView(cid){const v={t:'state',name:S.players[cid].name,n:pids().length,phase:S.phase,endAt:S.endAt,pausedLeft:S.pausedLeft,escaped:!!S.solved.r6,bank:S.bank,tokens:S.tokens,nextAt:(S.milestone+1)*B_STEP,step:B_STEP,right:B_RIGHT,wrong:B_WRONG};
+function playerView(cid){const v={t:'state',name:S.players[cid].name,n:pids().length,phase:S.phase,endAt:S.endAt,pausedLeft:S.pausedLeft,escaped:!!S.solved.r9,powered:!!S.powered,goal:B_GOAL,mainDone:MAIN.filter(id=>S.solved[id]).length,bank:S.bank,tokens:S.tokens,nextAt:(S.milestone+1)*B_STEP,step:B_STEP,right:B_RIGHT,wrong:B_WRONG};
  if(S.phase==='room'){if(!S.q[cid])S.q[cid]=quickQ();v.q=S.q[cid].text}
  if(S.phase==='room'){const mine=cardsOf(cid);v.rooms=ROOMS.map(r=>{const p=roomPublic(r);p.clues=mine.filter(k=>k.startsWith(r.id+'|')).map(k=>{const j=+k.split('|')[1];return [L[j],r.clues[j]]});
   if(!p.clues.length&&!p.locked)p.holders=holders(r.id).filter(h=>h[1].length).map(h=>'Clue '+h[0]+': '+h[1].map(esc).join(', ')).join('<br>');return p})}
@@ -193,18 +231,19 @@ setInterval(()=>{let ch=false;Object.keys(S.players).forEach(c=>{if(S.players[c]
 function feed(h){S.feed.push(h);if(S.feed.length>40)S.feed=S.feed.slice(-40)}
 const cool={};
 function guess(cid,who,id,v){const r=RID(id);if(!r||!isOpen(id)||S.pausedLeft!=null)return;if(cid&&cool[cid]&&Date.now()<cool[cid])return;
- const ok=r.acc.includes(norm(v));S.guesses.push({room:id,who,v,ok,t:Date.now()});
+ const ok=r.acc.includes(norm(v))||(r.num!=null&&numIn(v)===r.num);S.guesses.push({room:id,who,v,ok,t:Date.now()});
  if(ok){S.solved[id]={who,t:Date.now()};S.lastSolve={who,room:r.name.replace('The ','').toUpperCase(),ans:r.ans,t:Date.now()};feed('&#128275; '+esc(who)+' cracked '+r.name+'!');
-  if(id!=='r6'&&exitOpen())feed('&#128682; The Exit Door is open!');
-  if(id==='r6'){S.phase='end';S.finalLeft=left();S.endAt=null;S.pausedLeft=S.finalLeft}
+  checkExit();
+  if(id==='r9'){S.phase='end';S.finalLeft=left();S.endAt=null;S.pausedLeft=S.finalLeft}
   if(cid)sendTo(cid,{t:'result',ok:true})}
  else{if(cid)cool[cid]=Date.now()+8000;if(S.endAt)S.endAt-=PEN;S.lastWrong={who,v,room:r.name.replace('The ',''),t:Date.now()};feed('&#128680; '+esc(who)+' tried '+esc(v)+' on '+r.name.replace('The ','')+' &minus;20s');if(cid)sendTo(cid,{t:'result',ok:false})}
  push()}
 const bcool={};
 function bankAns(cid,v){if(S.phase!=='room'||S.pausedLeft!=null||!S.q[cid])return;if(bcool[cid]&&Date.now()<bcool[cid])return;
- const q=S.q[cid],n=parseFloat(String(v).replace(/[^0-9.\-]/g,'')),ok=n===q.ans,nm=S.players[cid].name;
+ const q=S.q[cid],n=numIn(v),ok=n===q.ans,nm=S.players[cid].name;
  if(ok)S.bank+=B_RIGHT;else{S.bank=Math.max(0,S.bank-B_WRONG);bcool[cid]=Date.now()+4000}
  sendTo(cid,{t:'bres',ok,ans:q.ans});S.q[cid]=quickQ();
+ if(!S.powered&&S.bank>=B_GOAL){S.powered=true;feed('&#9889; The bank hit $'+B_GOAL+'. The Exit Door has power!');checkExit()}
  const m=Math.floor(S.bank/B_STEP);if(m>S.milestone){S.tokens+=m-S.milestone;S.milestone=m;S.tokenT=Date.now();feed('&#127903;&#65039; Bank hit $'+m*B_STEP+'! +1 clue token');}
  push()}
 function useToken(who,id){const r=RID(id);if(!r||S.tokens<1||!isOpen(id)||S.hints[id])return;S.tokens--;S.hints[id]=true;S.hintT=Date.now();feed('&#127903;&#65039; '+esc(who)+' spent a clue token on '+r.name);push()}
@@ -226,10 +265,10 @@ function render(){$('code').textContent=S.code;$('joinurl').textContent=JOIN.rep
  const sel=$('cgroom').value;$('cgroom').innerHTML=ROOMS.filter(r=>isOpen(r.id)).map(r=>`<option value="${r.id}">${r.name.replace('The ','')}</option>`).join('');if(sel)$('cgroom').value=sel;
  let h='';
  if(S.phase==='lobby')h=`<h2>Lobby</h2><p>The big screen shows the story, the join link, code <b>${S.code}</b> and a QR. Clues are dealt to whoever has joined, and they reshuffle if someone joins late.</p><div class="row"><button class="pri" data-act="start">Start the escape (40:00) &rarr;</button></div>`;
- else if(S.phase==='end')h=`<h2>${S.solved.r6?'&#127881; Escaped with '+mmss(S.finalLeft)+' left':'&#129482; Time ran out'}</h2><p>${solvedCount()} of 6 locks cracked, ${S.guesses.filter(g=>!g.ok).length} wrong guesses, ${Object.keys(S.hints).length} hints.</p><div class="row">${!S.solved.r6?'<button class="pri" data-act="revive">Give them +5 min and keep going</button>':''}</div>`;
- else h=`<h2>Escape in progress</h2><p>${solvedCount()} of 6 cracked.${exitOpen()?' <b>The Exit Door is open.</b>':''} &middot; &#128176; Bank $${S.bank} &middot; &#127903;&#65039; ${S.tokens} token${S.tokens===1?'':'s'} unspent (next at $${(S.milestone+1)*B_STEP})</p>`;
+ else if(S.phase==='end')h=`<h2>${S.solved.r9?'&#127881; Escaped with '+mmss(S.finalLeft)+' left':'&#129482; Time ran out'}</h2><p>${solvedCount()} of 9 locks cracked, ${S.guesses.filter(g=>!g.ok).length} wrong guesses, ${Object.keys(S.hints).length} hints.</p><div class="row">${!S.solved.r9?'<button class="pri" data-act="revive">Give them +5 min and keep going</button>':''}</div>`;
+ else h=`<h2>Escape in progress</h2><p>${solvedCount()} of 9 cracked.${exitOpen()?' <b>The Exit Door is open.</b>':''} &middot; &#128176; Bank $${S.bank} &middot; &#127903;&#65039; ${S.tokens} token${S.tokens===1?'':'s'} unspent (next at $${(S.milestone+1)*B_STEP})</p>`;
  $('top').innerHTML=h;
- $('rooms').innerHTML=ROOMS.map(r=>{const hs=holders(r.id),s=S.solved[r.id],lk=r.id==='r6'&&!exitOpen();
+ $('rooms').innerHTML=ROOMS.map(r=>{const hs=holders(r.id),s=S.solved[r.id],lk=r.id==='r9'&&!exitOpen();
   return `<div class="room ${s?'solved':''} ${lk?'locked':''}"><h3>${r.icon} ${r.name}${s?' &#128275; '+esc(s.who):''}</h3><div class="small">${r.ask}</div>
    <div class="ans"><b>Answer: ${r.ans}</b><br>${r.why}</div>
    <ol class="clues" type="A">${r.clues.map((c,j)=>`<li>${c.includes('<svg')?'Figure '+(j+1)+' picture':c} <span class="small">(${hs[j][1].map(esc).join(', ')||'nobody'})</span></li>`).join('')}</ol>
@@ -240,7 +279,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.kick){const c=b.dataset.kick;if(confirm('Remove '+S.players[c].name+'?')){S.banned[c]=true;sendTo(c,{t:'banned'});push()}return}
  if(b.dataset.hint){const id=b.dataset.hint;if(!S.hints[id]){S.hints[id]=true;S.hintT=Date.now();if(S.endAt)S.endAt-=HINTPEN;else if(S.pausedLeft!=null)S.pausedLeft-=HINTPEN;feed('&#128161; Hint used on '+RID(id).name+' &minus;2:00');push()}return}
  if(b.dataset.skip){const r=RID(b.dataset.skip);if(confirm('Open "'+r.name+'" without solving it?')){S.solved[r.id]={who:'Coach',t:Date.now()};S.lastSolve={who:'Coach',room:r.name.replace('The ','').toUpperCase(),ans:r.ans,t:Date.now()};feed('&#128273; Coach opened '+r.name);
-  if(r.id==='r6'){S.phase='end';S.finalLeft=left();S.endAt=null;S.pausedLeft=S.finalLeft}push()}return}
+  if(r.id==='r9'){S.phase='end';S.finalLeft=left();S.endAt=null;S.pausedLeft=S.finalLeft}push()}return}
  const a=b.dataset.act;
  if(a==='start'){S.phase='room';S.endAt=Date.now()+DUR;S.pausedLeft=null;feed('&#9201;&#65039; The escape has started!');push()}
  if(a==='cg'){const v=$('cg').value.trim(),id=$('cgroom').value;if(v&&id){guess(null,'Coach',id,v);$('cg').value=''}}
