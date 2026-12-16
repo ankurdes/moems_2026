@@ -212,7 +212,7 @@ function buildRooms(P){const {f,e,sh,word,m,perm,crt,walk,lk}=P;const n=sh[1],d=
 const L='ABCDEF',DUR=40*60000,PEN=10000,TFLOOR=3*60000,HINTPEN=120000,MAIN=['r1','r2','r3','r4','r5','r6','r7','r8'],B_GOAL=200,B_RIGHT=20,B_WRONG=10,B_STEP=100;
 const JOIN=new URL('../escape.html',location.href).href;
 const newCode=()=>String(Math.floor(1000+Math.random()*9000));
-const fresh=code=>({code:code||newCode(),seed:(Math.random()*4294967296)>>>0,phase:'lobby',endAt:null,pausedLeft:null,solved:{},hints:{},players:{},banned:{},guesses:[],feed:[],sound:true,finalLeft:0,lastWrong:null,lastSolve:null,hintT:0,bank:0,milestone:0,tokens:0,q:{},tokenT:0});
+const fresh=code=>({code:code||newCode(),seed:(Math.random()*4294967296)>>>0,phase:'lobby',endAt:null,pausedLeft:null,solved:{},hints:{},players:{},banned:{},guesses:[],feed:[],sound:true,finalLeft:0,lastWrong:null,lastSolve:null,hintT:0,bank:0,milestone:0,tokens:0,q:{},tokenT:0,unsealed:{}});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}if(S.seed==null||S.bank==null)S=fresh(S.code);
 let ROOMS=buildRooms(makeParams(S.seed)),BONUS=buildBonus(S.seed+7);const RID=id=>ROOMS.find(r=>r.id===id)||BONUS.find(r=>r.id===id);
 const ACT=()=>S.bonus?BONUS:ROOMS,BIDS=['b1','b2','b3'],BDUR=20*60000;
@@ -229,16 +229,19 @@ const exitOpen=()=>MAIN.every(id=>S.solved[id])&&!!S.powered;
 function checkExit(){if(!S.exitAnn&&exitOpen()){S.exitAnn=true;feed('&#128682; The Exit Door is open!')}}
 function isOpen(id){if(S.phase!=='room'||S.solved[id])return false;if(S.bonus)return BIDS.includes(id);return BIDS.includes(id)?false:(id==='r9'?exitOpen():true)}
 // Clue cards for the 5 main rooms are shuffled and handed out round-robin, so each kid gets cards from several rooms.
+const SEALPOOL=[['r1',0],['r2',0],['r3',1],['r6',0],['r7',0],['r8',0]];
+function SEAL(){const o={};SEALPOOL.slice().sort((a,b)=>hash(a[0]+'s'+S.seed)-hash(b[0]+'s'+S.seed)).slice(0,3).forEach(x=>o[x[0]]=x[1]);o.b2=3;return o}
+const isSealed=(id,j)=>SEAL()[id]===j,stillSealed=id=>SEAL()[id]!=null&&!(S.unsealed||{})[id];
 function dealMain(){const ids=pids().slice().sort((a,b)=>hash(a+S.seed)-hash(b+S.seed)),N=ids.length,out={};ids.forEach(c=>out[c]=[]);if(!N)return out;
- const cards=[];MAIN.forEach(id=>RID(id).clues.forEach((x,j)=>cards.push(id+'|'+j)));cards.sort((a,b)=>hash(a+':'+S.seed)-hash(b+':'+S.seed));
+ const cards=[];MAIN.forEach(id=>RID(id).clues.forEach((x,j)=>{if(!isSealed(id,j))cards.push(id+'|'+j)}));cards.sort((a,b)=>hash(a+':'+S.seed)-hash(b+':'+S.seed));
  const slots=Math.max(cards.length,2*N);for(let s=0;s<slots;s++){const c=ids[s%N],k=cards[s%cards.length];if(!out[c].includes(k))out[c].push(k)}return out}
 function dealExit(){const ids=pids().slice().sort((a,b)=>hash(a+'x'+S.seed)-hash(b+'x'+S.seed)),N=ids.length,K=4,out={};
  ids.forEach((c,i)=>{out[c]=(N<=K?[0,1,2,3].filter(j=>j%N===i):[i%K]).map(j=>'r9|'+j)});return out}
 function dealBonus(){const ids=pids().slice().sort((a,b)=>hash(a+'b'+S.seed)-hash(b+'b'+S.seed)),N=ids.length,out={};ids.forEach(c=>out[c]=[]);if(!N)return out;
- const cards=[];BIDS.forEach(id=>RID(id).clues.forEach((x,j)=>cards.push(id+'|'+j)));cards.sort((a,b)=>hash(a+':b'+S.seed)-hash(b+':b'+S.seed));
+ const cards=[];BIDS.forEach(id=>RID(id).clues.forEach((x,j)=>{if(!isSealed(id,j))cards.push(id+'|'+j)}));cards.sort((a,b)=>hash(a+':b'+S.seed)-hash(b+':b'+S.seed));
  const slots=Math.max(cards.length,2*N);for(let s=0;s<slots;s++){const c=ids[s%N],k=cards[s%cards.length];if(!out[c].includes(k))out[c].push(k)}return out}
 function cardsOf(cid){if(S.bonus)return dealBonus()[cid]||[];const a=dealMain()[cid]||[],b=exitOpen()?(dealExit()[cid]||[]):[];return a.concat(b)}
-function holders(id){const D=BIDS.includes(id)?dealBonus():id==='r9'?dealExit():dealMain(),ids=pids();return RID(id).clues.map((x,j)=>[L[j],ids.filter(c=>(D[c]||[]).includes(id+'|'+j)).map(c=>S.players[c].name)])}
+function holders(id){const D=BIDS.includes(id)?dealBonus():id==='r9'?dealExit():dealMain(),ids=pids();return RID(id).clues.map((x,j)=>[L[j],isSealed(id,j)?[stillSealed(id)?'LOCKED (needs a bank token)':'unsealed, everyone has it']:ids.filter(c=>(D[c]||[]).includes(id+'|'+j)).map(c=>S.players[c].name)])}
 function solvedCount(){return ROOMS.filter(r=>S.solved[r.id]).length}
 function roomPublic(r){const s=S.solved[r.id];return {id:r.id,icon:r.icon,name:r.name,story:r.story,visual:r.visual,ask:r.ask,locked:r.id==='r9'&&!exitOpen(),solved:s?r.ans:null,solvedPlain:s?plain(r.ans):null,by:s?s.who:'',hint:S.hints[r.id]?r.hint:''}}
 function screenView(){const ids=pids();
@@ -251,6 +254,7 @@ function screenView(){const ids=pids();
 function playerView(cid){const v={t:'state',now:Date.now(),name:S.players[cid].name,n:pids().length,phase:S.phase,endAt:S.endAt,pausedLeft:S.pausedLeft,escaped:!!S.solved.r9,bonus:!!S.bonus,bonusDone:BIDS.filter(id=>S.solved[id]).length,powered:!!S.powered,goal:B_GOAL,mainDone:MAIN.filter(id=>S.solved[id]).length,bank:S.bank,tokens:S.tokens,nextAt:(S.milestone+1)*B_STEP,step:B_STEP,right:B_RIGHT,wrong:B_WRONG};
  if(S.phase==='room'){if(!S.q[cid])S.q[cid]=quickQ();v.q=S.q[cid].text}
  if(S.phase==='room'){const mine=cardsOf(cid);v.rooms=ACT().map(r=>{const p=roomPublic(r);p.clues=mine.filter(k=>k.startsWith(r.id+'|')).map(k=>{const j=+k.split('|')[1];return [L[j],r.clues[j]]});
+  const sj=SEAL()[r.id];if(sj!=null){if(stillSealed(r.id))p.sealed=L[sj];else p.clues.push([L[sj]+' (unsealed)',r.clues[sj]])}
   if(!p.clues.length&&!p.locked)p.holders=holders(r.id).filter(h=>h[1].length).map(h=>'Clue '+h[0]+': '+h[1].map(esc).join(', ')).join('<br>');return p})}
  return v}
 // ---- relay (MQTT over WebSockets, two public brokers) ----
@@ -287,7 +291,9 @@ function bankAns(cid,v){if(S.phase!=='room'||S.pausedLeft!=null||!S.q[cid])retur
  if(!S.powered&&S.bank>=B_GOAL){S.powered=true;feed('&#9889; The bank hit $'+B_GOAL+'. The Exit Door has power!');checkExit()}
  const m=Math.floor(S.bank/B_STEP);if(m>S.milestone){S.tokens+=m-S.milestone;S.milestone=m;S.tokenT=Date.now();feed('&#127903;&#65039; Bank hit $'+m*B_STEP+'! +1 clue token');}
  push()}
-function useToken(who,id){const r=RID(id);if(!r||S.tokens<1||!isOpen(id)||S.hints[id])return;S.tokens--;S.hints[id]=true;S.hintT=Date.now();feed('&#127903;&#65039; '+esc(who)+' spent a clue token on '+r.name);push()}
+function useToken(who,id){const r=RID(id);if(!r||S.tokens<1||!isOpen(id))return;
+ if(stillSealed(id)){S.tokens--;S.unsealed=S.unsealed||{};S.unsealed[id]=true;S.hintT=Date.now();feed('&#128275; '+esc(who)+' unsealed the hidden clue for '+r.name);push();return}
+ if(S.hints[id])return;S.tokens--;S.hints[id]=true;S.hintT=Date.now();feed('&#127903;&#65039; '+esc(who)+' spent a clue token on '+r.name);push()}
 function onMsg(d){
  if(d.t==='join'){if(S.banned[d.cid]){sendTo(d.cid,{t:'banned'});return}
   let name=String(d.name||'Player').replace(/[<>]/g,'').trim().slice(0,16)||'Player';
@@ -315,7 +321,7 @@ function render(){$('code').textContent=S.code;$('joinurl').textContent=JOIN.rep
  $('rooms').innerHTML=ACT().map(r=>{const hs=holders(r.id),s=S.solved[r.id],lk=r.id==='r9'&&!exitOpen();
   return `<div class="room ${s?'solved':''} ${lk?'locked':''}"><h3>${r.icon} ${r.name}${s?' &#128275; '+esc(s.who):''}</h3><div class="small">${r.ask}</div>
    <div class="ans"><b>Answer: ${r.ans}</b><br>${r.why}</div>
-   <ol class="clues" type="A">${r.clues.map((c,j)=>`<li>${c.includes('<svg')?'Figure '+(j+1)+' picture':c} <span class="small">(${hs[j][1].map(esc).join(', ')||'nobody'})</span></li>`).join('')}</ol>
+   <ol class="clues" type="A">${r.clues.map((c,j)=>`<li>${c.includes('<svg')?'Figure '+(j+1)+' picture':c} <span class="small">(${hs[j][1].map(esc).join(', ')||'nobody'})</span>${isSealed(r.id,j)?' <b style="color:#b45309">'+(stillSealed(r.id)?'&#128274; SEALED':'&#128275; unsealed')+'</b>':''}</li>`).join('')}</ol>
    <div class="hintc"><b>Hint:</b> ${r.hint}</div>
    ${S.phase==='room'&&!s&&!lk?`<div class="row"><button class="${S.hints[r.id]?'on':''}" data-hint="${r.id}">${S.hints[r.id]?'Hint showing':'Give hint (&minus;2:00)'}</button><button data-skip="${r.id}">Open room</button></div>`:''}</div>`}).join('');
  const g=S.guesses.slice(-14).reverse();$('glog').innerHTML=g.length?'<table class="g">'+g.map(x=>`<tr><td>${esc(x.who)}</td><td>${esc(x.v)}</td><td>${RID(x.room).name}</td><td class="${x.ok?'ok':'no'}">${x.ok?'opened':'wrong'}</td></tr>`).join('')+'</table>':'No guesses yet.'}
