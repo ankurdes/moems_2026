@@ -1,0 +1,23 @@
+docs/escape.html
+  s_def8b648bff6ee::t_d525e1cd6a14d8 98
+docs/season/escape_coach_4df16015.html
+  s_def8b648bff6ee::t_f38c9d0b51ad45 60,177,233,240,281
+docs/season/escape_fd23e9d2.html
+  s_def8b648bff6ee::t_3df3e8a9e012e5 89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "346e1c78f9a89b687c24f47c7801df1ce6e258f4",
+  "prompts": {},
+  "sessions": {
+    "s_def8b648bff6ee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1764eba-d673-4586-8dda-c7d1943b5a26",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ankur Desai (ankurdes) <ankurdes@cisco.com>"
+    }
+  }
+}
