@@ -106,7 +106,7 @@ setInterval(()=>{if(!V)return;const s=Math.max(0,Math.ceil(left()/1000));$('cloc
  const b=$('trybtn');if(b){const w=Math.ceil((cool-Date.now())/1000);b.disabled=w>0;b.textContent=w>0?'WAIT '+w+'s':'TRY THE LOCK 🔓'}
  const bb=$('bankbtn');if(bb){const w=Math.ceil((bcool-Date.now())/1000);bb.disabled=w>0;bb.textContent=w>0?'WAIT '+w+'s':'CASH IN 💰'}},250);
 function render(){$('me').textContent=V.name;let h='',tabs='';
- if(V.phase==='lobby')h=`<div class="big-center">&#9989; You're in, <b>${esc(V.name)}</b>!<br>${V.n} player${V.n===1?'':'s'} in the arcade.<br><span style="opacity:.75">When the game starts you'll get secret clues for a few rooms. Nobody else has them!</span></div>`;
+ if(V.phase==='lobby')h=`<div class="big-center">&#9989; You're in, <b>${esc(V.name)}</b>!<br>${V.n} player${V.n===1?'':'s'} in the factory.<br><span style="opacity:.75">When the game starts you'll get secret clues for a few rooms. Nobody else has them!</span></div>`;
  else if(V.phase==='end'&&V.bonus)h=`<div class="big-center">&#127942; <b>BONUS ROUND OVER</b><br>Your class cracked ${V.bonusDone} of 3 bonus rooms.<br>&#127876; Happy holidays! &#127876;</div>`;
  else if(V.phase==='end'&&V.escaped)h=`<div class="big-center">&#127881; <b>YOU ESCAPED!</b> &#127881;<br>&#127876; Happy holidays! &#127876;</div>`;
  else if(V.phase==='end')h=`<div class="big-center">${V.escaped?'&#127881; <b>YOU ESCAPED!</b> &#127881;':'&#129482; <b>LOCKED IN!</b> Krampbot wins this time.'}<br>&#127876; Happy holidays! &#127876;</div>`;
