@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Escape the Toy Factory</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#e0f2fe;background:radial-gradient(ellipse at 50% 0%,#312e81 0%,#0f0a2e 60%,#05030f 100%);background-attachment:fixed;font-size:16px}
+.wrap{max-width:560px;margin:0 auto;padding:12px}
+h1{margin:6px 0 2px;text-align:center;font-size:23px;letter-spacing:.06em;color:#f0abfc;text-shadow:0 0 12px #e879f9}
+.sub{text-align:center;opacity:.7;font-size:12px;letter-spacing:.16em;margin-bottom:10px}
+.card{background:rgba(17,12,48,.88);border:2px solid rgba(232,121,249,.4);border-radius:18px;padding:14px;margin-bottom:12px}
+label{display:block;font-weight:800;margin:10px 0 6px}
+input{width:100%;font:inherit;font-size:20px;padding:12px 14px;border-radius:12px;border:2px solid #7c3aed;background:#0f0a2e;color:#fff;outline:none;text-transform:uppercase}
+#name{text-transform:none}
+input:focus{border-color:#22d3ee}
+button{font:inherit;font-weight:900;border:none;border-radius:14px;padding:14px;font-size:19px;cursor:pointer;width:100%;color:#fff;background:linear-gradient(180deg,#d946ef,#9333ea);box-shadow:0 5px 0 #581c87;margin-top:12px}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #581c87}
+button:disabled{opacity:.5}
+.status{text-align:center;font-size:14px;opacity:.85;margin-top:10px;min-height:20px}
+.hud{display:flex;justify-content:space-between;font-weight:800;font-size:15px;margin-bottom:8px}
+.clock{font-family:"Courier New",monospace;color:#22d3ee;font-size:20px}
+.clock.low{color:#f43f5e}
+.tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}
+.tab{flex:none;width:46px;margin:0;padding:8px 2px;font-size:20px;background:#1e1b4b;box-shadow:0 4px 0 #0f0a2e;border:2px solid transparent;position:relative}
+.tab.sel{border-color:#f0abfc;background:#3b0764}
+.tab.done{background:#14532d;box-shadow:0 4px 0 #052e16}
+.tab .dot{position:absolute;top:3px;right:5px;width:9px;height:9px;border-radius:50%;background:#22d3ee;box-shadow:0 0 6px #22d3ee}
+.tab.locked{opacity:.35}
+h2{margin:2px 0 6px;font-size:20px;color:#f5d0fe}
+.story{font-size:14px;line-height:1.45;opacity:.85}
+.ask{font-weight:900;color:#fde68a;margin-top:10px;font-size:17px}
+.vis{font-size:15px;margin:10px 0}
+.clue{background:linear-gradient(135deg,#0e7490,#155e75);border:2px solid #22d3ee;border-radius:14px;padding:12px 14px;margin-top:10px;font-size:17px;line-height:1.45;box-shadow:0 0 16px rgba(34,211,238,.35)}
+.clue b{display:block;font-size:12px;letter-spacing:.16em;color:#a5f3fc;margin-bottom:4px}
+.noclue{margin-top:10px;font-size:14px;opacity:.8;text-align:center;border:2px dashed rgba(255,255,255,.2);border-radius:12px;padding:10px}
+.say{font-size:13px;text-align:center;opacity:.8;margin-top:8px}
+.hint{background:rgba(251,191,36,.15);border:2px solid #fbbf24;border-radius:12px;padding:10px;margin-top:10px;font-size:15px}
+.res{border-radius:14px;padding:12px;margin-top:12px;font-size:16px;line-height:1.45}
+.res.ok{background:rgba(34,197,94,.2);border:2px solid #4ade80}
+.res.no{background:rgba(244,63,94,.2);border:2px solid #fb7185}
+.flash{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}
+.flash.g{background:radial-gradient(circle,rgba(74,222,128,.5),transparent 70%)}
+.flash.r{background:radial-gradient(circle,rgba(244,63,94,.5),transparent 70%)}
+.big-center{text-align:center;font-size:19px;line-height:1.55;padding:10px 0}
+.hidden{display:none}
+
+.crt{font-family:"Courier New",monospace;font-weight:900;color:#4ade80;background:#052e16;border:4px solid #14532d;border-radius:.5em;padding:.4em .7em;text-align:center;font-size:1.4em;letter-spacing:.08em;text-shadow:0 0 10px #4ade80}
+.eq{font-size:1.5em;text-align:center;letter-spacing:.04em}
+svg{max-width:100%}
+.clue svg{display:block;margin:.4em auto 0;background:#0b1630;border-radius:8px}
+.figs{display:flex;gap:.6em;align-items:flex-end;justify-content:center;font-weight:900;flex-wrap:wrap}
+.figs div{border:2px dashed #a78bfa;border-radius:.4em;padding:.5em .7em;color:#c4b5fd;white-space:nowrap}
+.figs div.big{border:3px solid #fbbf24;color:#fbbf24}
+.robots{display:flex;gap:1em;justify-content:center;text-align:center;font-weight:900}
+.robots .b{font-size:2em}
+.robots .n{color:#22d3ee}
+
+</style></head><body>
+<div class="flash" id="flash"></div>
+<div class="wrap">
+  <h1>&#129528; ESCAPE THE TOY FACTORY</h1><div class="sub">SPLIT UP &middot; SHARE CLUES &middot; GET OUT</div>
+  <div id="joinv" class="card">
+    <label for="code">Game code</label><input id="code" inputmode="numeric" maxlength="4" placeholder="4 digits" autocomplete="off">
+    <label for="name">Gamer name</label><input id="name" maxlength="16" placeholder="e.g. NoScopeNinja" autocomplete="off">
+    <button id="joinbtn">JOIN &#128275;</button>
+    <div class="status" id="jstatus"></div>
+    <p style="font-size:13px;opacity:.65;margin:12px 0 0">Use a gamer name, not your real name. Everyone sees it on the big screen.</p>
+  </div>
+  <div id="gamev" class="hidden"><div class="hud"><span id="me"></span><span class="clock" id="clock"></span></div><div class="tabs" id="tabs"></div><div class="card" id="gcard"></div><div class="status" id="gstatus"></div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+const TOPIC='moems/toys/c43d3de3/',BROKERS=["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt"];const $=id=>document.getElementById(id);
+let cid=sessionStorage.getItem('toy_cid')||localStorage.getItem('toy_cid');if(!cid){cid=Math.random().toString(36).slice(2)+Date.now().toString(36)}sessionStorage.setItem('toy_cid',cid);localStorage.setItem('toy_cid',cid);
+$('name').value=localStorage.getItem('toy_name')||'';
+const hashCode=(location.hash.match(/\d{4}/)||[])[0];$('code').value=hashCode||'';
+let lastB='',bcool=0,cli=null,bi=0,V=null,joined=false,cool=0,gotAt=0,waitT=null,pingT=null,stopped=false,sel=null,drafts={};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function st(t){(joined?$('gstatus'):$('jstatus')).textContent=t}
+$('joinbtn').onclick=()=>{const code=$('code').value.trim(),name=$('name').value.trim().replace(/[<>]/g,'');
+ if(!/^\d{4}$/.test(code)){st('Type the 4-digit code from the big screen.');return}if(!name){st('Pick a gamer name.');return}
+ localStorage.setItem('toy_code',code);localStorage.setItem('toy_name',name);$('joinbtn').disabled=true;st('Connecting...');start()};
+function base(){return TOPIC+localStorage.getItem('toy_code')+'/'}
+function send(o){if(cli&&cli.connected){cli.publish(base()+'up',JSON.stringify(o));return true}return false}
+function start(){if(!window.mqtt){st('Could not load the game. Check your internet and refresh.');$('joinbtn').disabled=false;return}
+ stopped=false;if(cli){try{cli.end(true)}catch(e){}}const b=base(),url=BROKERS[bi%BROKERS.length];
+ cli=mqtt.connect(url,{clientId:'p_'+cid.slice(0,10)+'_'+Math.random().toString(16).slice(2,8),clean:true,reconnectPeriod:2000,connectTimeout:8000,keepalive:30});
+ cli.on('connect',()=>{cli.subscribe(b+'p/'+cid,()=>send({t:'join',cid,name:localStorage.getItem('toy_name')}))});
+ cli.on('message',(t,m)=>{try{onData(JSON.parse(m.toString()))}catch(e){}});
+ cli.on('offline',()=>{if(!stopped)st(joined?'Connection lost. Reconnecting...':'Connecting...')});
+ clearTimeout(waitT);waitT=setTimeout(check,8000);clearInterval(pingT);pingT=setInterval(()=>send({t:'ping',cid}),8000)}
+function check(){if(stopped)return;if(Date.now()-gotAt<20000){waitT=setTimeout(check,8000);return}
+ if(!joined){st(cli&&cli.connected?'Game not found yet. Check the code with your coach. Still trying...':'Trying another route...');$('joinbtn').disabled=false}
+ else st('Lost the game. Reconnecting...');bi++;start()}
+function flash(c){const f=$('flash');f.className='flash '+c;f.style.opacity=1;setTimeout(()=>f.style.opacity=0,500);if(navigator.vibrate)navigator.vibrate(c==='g'?[60,40,60]:250)}
+let skew=0;
+function onData(d){gotAt=Date.now();if(d.now)skew=d.now-Date.now();if(d.t==='banned'){stopped=true;st('The coach removed you from this game.');clearInterval(pingT);try{cli.end(true)}catch(e){}return}
+ if(d.t==='bres'){flash(d.ok?'g':'r');if(!d.ok)bcool=Date.now()+4000;lastB=d.ok?'<div class="res ok">&#9989; +$'+V.right+' for the class!</div>':'<div class="res no">&#10060; &minus;$'+V.wrong+'. The answer was '+d.ans+'.</div>';return}
+ if(d.t==='result'){flash(d.ok?'g':'r');if(!d.ok){cool=Date.now()+15000;st('Wrong! Alarm! Wait 15 seconds and check with your team.')}else st('');return}
+ if(d.t!=='state')return;st('');if(!joined){joined=true;$('joinv').classList.add('hidden');$('gamev').classList.remove('hidden')}
+ const g=$('guess')||$('bankin');if(g&&sel)drafts[sel]=g.value;const newQ=V&&d.q!==V.q;V=d;if(newQ)drafts.bank='';pickSel();render()}
+function pickSel(){if(!V.rooms||sel==='bank')return;if(!V.rooms.some(r=>r.id===sel))sel=null;const open=V.rooms.filter(r=>!r.locked&&r.solved==null);const cur=V.rooms.find(r=>r.id===sel);
+ if(cur&&!cur.locked&&!(cur.solved!=null&&open.length))return;
+ const mine=open.find(r=>r.clues.length);sel=(mine||open[0]||V.rooms[0]).id}
+function left(){return V.pausedLeft!=null?V.pausedLeft:(V.endAt?V.endAt-(Date.now()+skew):40*60000)}
+setInterval(()=>{if(!V)return;const s=Math.max(0,Math.ceil(left()/1000));$('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+(V.pausedLeft!=null?' ⏸':'');$('clock').classList.toggle('low',s<120);
+ const b=$('trybtn');if(b){const w=Math.ceil((cool-Date.now())/1000);b.disabled=w>0;b.textContent=w>0?'WAIT '+w+'s':'TRY THE LOCK 🔓'}
+ const bb=$('bankbtn');if(bb){const w=Math.ceil((bcool-Date.now())/1000);bb.disabled=w>0;bb.textContent=w>0?'WAIT '+w+'s':'CASH IN 💰'}},250);
+function render(){$('me').textContent=V.name;let h='',tabs='';
+ if(V.phase==='lobby')h=`<div class="big-center">&#9989; You're in, <b>${esc(V.name)}</b>!<br>${V.n} player${V.n===1?'':'s'} in the arcade.<br><span style="opacity:.75">When the game starts you'll get secret clues for a few rooms. Nobody else has them!</span></div>`;
+ else if(V.phase==='end'&&V.bonus)h=`<div class="big-center">&#127942; <b>BONUS ROUND OVER</b><br>Your class cracked ${V.bonusDone} of 3 bonus rooms.<br>&#127876; Happy holidays! &#127876;</div>`;
+ else if(V.phase==='end'&&V.escaped)h=`<div class="big-center">&#127881; <b>YOU ESCAPED!</b> &#127881;<br>&#127876; Happy holidays! &#127876;</div>`;
+ else if(V.phase==='end')h=`<div class="big-center">${V.escaped?'&#127881; <b>YOU ESCAPED!</b> &#127881;':'&#129482; <b>LOCKED IN!</b> Krampbot wins this time.'}<br>&#127876; Happy holidays! &#127876;</div>`;
+ else{tabs=`<button class="tab ${sel==='bank'?'sel':''}" data-tab="bank" style="background:${sel==='bank'?'#78350f':'#422006'}">&#128176;</button>`+V.rooms.map(r=>`<button class="tab ${r.id===sel?'sel':''} ${r.solved!=null?'done':''} ${r.locked?'locked':''}" data-tab="${r.id}">${r.solved!=null?'&#128275;':r.icon}${r.clues.length&&r.solved==null&&!r.locked?'<span class="dot"></span>':''}${r.sealed&&r.solved==null?'<span style="position:absolute;top:-6px;left:-4px;font-size:13px">&#128274;</span>':''}</button>`).join('');
+  const r=V.rooms.find(x=>x.id===sel);
+  if(sel==='bank'){h=`<h2>&#128176; Class Bank: $${V.bank}</h2><div class="story">Quick problems, any time. Right: +$${V.right}. Wrong: &minus;$${V.wrong}. Every $${V.step} the class earns a &#127903;&#65039; clue token. Next one at $${V.nextAt}.</div>`;
+   if(V.pausedLeft!=null)h+=`<div class="res no">&#9208; Paused.</div>`;
+   else h+=`<div class="clue" style="font-size:19px"><b>QUICK PROBLEM</b>${V.q||''}</div><input id="bankin" inputmode="decimal" placeholder="Your answer" autocomplete="off" maxlength="12"><button id="bankbtn">CASH IN &#128176;</button>`;
+   h+=lastB;
+   if(V.tokens>0){const opts=V.rooms.filter(x=>!x.locked&&x.solved==null&&(x.sealed||!x.hint)).sort((a,b)=>!!b.sealed-!!a.sealed);h+=`<div class="hint">&#127903;&#65039; <b>${V.tokens} clue token${V.tokens>1?'s':''}!</b> Tell your team, then spend one. Sealed clues first, you can&rsquo;t win without them. Otherwise it reveals a room&rsquo;s hint:${opts.map(x=>`<button data-tok="${x.id}" style="margin-top:8px;padding:10px;font-size:16px;background:${x.sealed?'#b91c1c':'#b45309'};box-shadow:0 4px 0 #78350f">${x.sealed?'&#128275; Unseal clue: ':'&#128161; Hint: '}${x.icon} ${x.name}</button>`).join('')||'<br>No rooms need a hint right now.'}</div>`}}
+  else if(r.locked)h=`<h2>${r.icon} ${r.name}</h2><div class="noclue">&#128274; Needs all 5 rooms cracked (${V.mainDone}/5) and $${V.goal} in the Class Bank (${V.powered?'&#9989; powered':'$'+V.bank+' so far'}).</div>`;
+  else{h=`<h2>${r.icon} ${r.name}</h2><div class="story">${r.story}</div><div class="vis">${r.visual}</div><div class="ask">${r.ask}</div>`;
+   h+=r.clues.length?r.clues.map(c=>`<div class="clue"><b>YOUR SECRET CLUE ${c[0]}</b>${c[1]}</div>`).join('')+'<div class="say">&#128227; Find who has the other clues for this room and share!</div>'
+     :`<div class="noclue">You have no clues for this room. The big screen shows who does.${r.holders?'<br>'+r.holders:''}</div>`;
+   if(r.sealed)h+=`<div class="noclue" style="border-color:#f59e0b;color:#fde68a">&#128274; <b>SEALED CLUE ${r.sealed}</b><br>Nobody has this clue. You can&rsquo;t solve this room without it.<br>Only the &#128176; Class Bank can open it: every $${V.step} earns a &#127903;&#65039; token.${V.tokens>0?`<button data-tok="${r.id}" style="margin-top:8px;padding:10px;font-size:16px;background:#b45309;box-shadow:0 4px 0 #78350f">&#128275; Spend a token to unseal it</button>`:''}</div>`;
+   if(r.hint)h+=`<div class="hint">&#128161; <b>Hint:</b> ${r.hint}</div>`;
+   if(r.solved!=null)h+=`<div class="res ok">&#128275; <b>CRACKED</b>${r.by?' by '+esc(r.by):''}: ${r.solved}</div>`;
+   else if(V.pausedLeft!=null)h+=`<div class="res no">&#9208; Paused. Listen to the coach.</div>`;
+   else h+=`<input id="guess" placeholder="Answer for ${r.name.replace('The ','')}" autocomplete="off" maxlength="20"><button id="trybtn">TRY THE LOCK &#128275;</button>`}}
+ $('tabs').innerHTML=tabs;$('gcard').innerHTML=h;const g=$('guess')||$('bankin');if(g&&drafts[sel])g.value=drafts[sel]}
+document.addEventListener('click',e=>{const tk=e.target.closest('[data-tok]');if(tk){send({t:'token',cid,room:tk.dataset.tok});return}
+ if(e.target.id==='bankbtn'){const i=$('bankin'),v=i.value.trim();if(!v){i.focus();return}if(Date.now()<bcool)return;if(send({t:'bank',cid,v})){i.value='';drafts.bank='';lastB=''}return}
+ const t=e.target.closest('[data-tab]');if(t){const g=$('guess')||$('bankin');if(g)drafts[sel]=g.value;if(t.dataset.tab!=='bank')lastB='';sel=t.dataset.tab;render();return}
+ if(e.target.id!=='trybtn')return;const g=$('guess'),v=g.value.trim();if(!v){g.focus();return}
+ if(Date.now()<cool)return;if(!send({t:'guess',cid,room:sel,v:v.slice(0,20)})){st('Not connected yet. Hang on...');return}g.value='';drafts[sel]=''});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='guess')$('trybtn')&&$('trybtn').click();if(e.target.id==='bankin')$('bankbtn')&&$('bankbtn').click();if(e.target.id==='code'||e.target.id==='name')$('joinbtn').click()}});
+if(hashCode&&$('name').value)$('joinbtn').click();
+</script></body></html>
